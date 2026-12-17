@@ -1,0 +1,30 @@
+# secrets and local credentials
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+id_rsa*
+id_ed25519*
+credentials*.json
+*.token
+secrets.*
+.drafthouse/
+local.toml
+
+# python
+.venv/
+__pycache__/
+*.pyc
+dist/
+build/
+*.egg-info/
+.pytest_cache/
+.ruff_cache/
+
+# editor and OS
+.DS_Store
+.idea/
+.vscode/
