@@ -69,7 +69,7 @@ date: 2026-12-17
 | 부분 | 형태 | 역할 |
 |---|---|---|
 | `doc-write` | 스킬 | 문서 유형 선택, 근거 수집, 작성, 자체 점검 |
-| `drafthouse` | CLI | `setup`, `doctor`, `check`, `list`, 선택 기능으로 `publish`, `fetch` |
+| 스킬 동봉 스크립트 | Python 표준 라이브러리 스크립트 | `doctor`, `check`, `list`, 선택 기능으로 `publish`, `fetch`. 스킬 폴더 안 `scripts/` 에 둠 |
 | 문서 유형 | 템플릿 + 규칙 파일 | 유형별 절 구성과 작성 기준 |
 
 ### 5.1 `doc-write` 스킬
@@ -148,7 +148,7 @@ date: 2026-12-17
 
 ### 5.5 게시 (선택 기능: `drafthouse publish`, `drafthouse fetch`)
 
-- 문서 작성은 게시 없이 완결. 이 기능은 설치하지 않아도 나머지에 영향 없음 (`drafthouse[publish]`)
+- 문서 작성은 게시 없이 완결. 이 기능은 설치하지 않아도 나머지에 영향 없음 (스킬 폴더의 별도 스크립트, 설치 없이 표준 라이브러리만 사용)
 - 대상별 변환기를 분리해 이후 대상(블로그 등)을 추가할 수 있게 함. 1차는 Confluence Cloud, Notion
 - 명령
   - `drafthouse publish <경로> --to <confluence|notion> --dry-run`: 변환 결과, 대상 페이지(신규 또는 갱신), 계획 식별값 출력
@@ -170,9 +170,19 @@ date: 2026-12-17
 
 ## 6. 설치와 설정
 
-- 배포: Python 패키지 하나. `uv tool install` 후 프로젝트에서 `drafthouse setup` (제안, `gatejigi` 와 같은 방식)
-- `setup`: 바꿀 내용을 먼저 출력하고 확인 후 적용. 스킬을 프로젝트 범위에 설치하고 파일 목록과 해시를 잠금 파일에 기록. 재실행 시 변경 없음, `uninstall` 로 원복
-- 호스트: 네 호스트(Claude Code, Codex, Gemini CLI, Copilot CLI)에 같은 파일을 설치. 호스트별 adapter 를 생성하지 않음
+- 배포: 표준 스킬 구조 (조사 결과, 2026-12-17). 자체 설치기(`setup`·`uninstall`·잠금 파일)를 만들지 않음
+  - `skills/doc-write/SKILL.md` + `scripts/`, `references/`, `assets/`
+  - `.claude-plugin/plugin.json`, `.claude-plugin/marketplace.json` 으로 플러그인 마켓플레이스 등록
+- 설치 경로: 호스트의 표준 설치기를 그대로 사용
+  - Claude Code: `/plugin marketplace add mskyun721/drafthouse`
+  - 그 외 호스트: `npx skills add`, `gh skill install` 등 스킬 설치기. 호스트별 스킬 폴더(`.claude/skills`, `.agents/skills`, `.github/skills` 등)에 같은 폴더를 복사하는 방식
+  - 직접 복사도 가능해야 함: 스킬 폴더 하나로 자족
+- 스킬 형식 규칙 (Agent Skills 사양)
+  - `SKILL.md` front-matter: `name`(1~64자, 폴더 이름과 일치), `description`(1024자 이하)
+  - 본문 500줄 이하. 유형별 규칙과 템플릿은 `references/`, `assets/` 로 분리해 필요할 때만 읽음
+  - 스크립트는 표준 라이브러리만 사용, `python3` 3.10 이상
+- 자체 검증: `scripts/drafthouse.py doctor` 가 파이썬 버전, 스킬 형식 규칙, 설정 파일 파싱을 점검. 저장소 테스트가 같은 규칙을 CI 에서 검사
+- 호스트별 설치 경로 지원 여부는 확인하지 못함. D0 에서 호스트마다 설치해 확인하고 결과를 문서에 기록
 - 설정 계층
 
 | 파일 | 내용 | 추적 |
@@ -189,7 +199,7 @@ date: 2026-12-17
 ### 6.1 소비 프로젝트가 쓰는 방식
 
 - 소비 프로젝트가 하는 일
-  - 자기 저장소에 `drafthouse setup` 을 적용하고 `drafthouse.toml` 에 문서 위치와 고유 템플릿 폴더를 등록
+  - 호스트의 스킬 설치기로 `drafthouse` 를 설치하고 `drafthouse.toml` 에 문서 위치와 고유 템플릿 폴더를 등록
   - 자기 지침(`AGENTS.md`, playbook, 스킬)에서 문서를 쓰는 단계를 `doc-write` 스킬로 지정
   - 도메인 규칙은 소비 프로젝트가 계속 소유. `doc-write` 는 그 규칙을 읽고 따름
 - `drafthouse` 가 하는 일: 작성 절차, 작성 기준, 점검, 목록, 선택 기능인 게시. 문서의 내용 판단과 도메인 규칙은 다루지 않음
@@ -230,7 +240,7 @@ date: 2026-12-17
 
 | 단계 | 내용 | 완료 기준 |
 |---|---|---|
-| D0 뼈대 | 저장소 구조, 패키징, `setup`·`doctor`·`uninstall`, 호스트 설치 경로 | 깨끗한 환경에서 설치 → `setup` → `doctor` 성공, 재실행 시 변경 없음 |
+| D0 뼈대 | 표준 스킬 구조, 플러그인 매니페스트, `doctor`, 형식 검증 테스트, CI | 마켓플레이스 등록으로 설치 → `doctor` 성공, 형식 검증 테스트 통과 |
 | D1 작성 | `doc-write` 스킬, 중립 유형 5개, `check`·`list` | 개발 프로젝트와 투자 프로젝트 각각에서 문서 한 건을 작성하고 `check` 통과 |
 | D2 그림 접점 | 그림 묶음 읽기, 식별자 대조, 캡션·대체 텍스트 반영 | `domyeon` 묶음이 있는 문서와 없는 문서 모두 `check` 가 올바르게 판정 |
 | D3 게시 (선택) | `publish`·`fetch`, 변환 코드 이식, Notion 이미지 업로드 | 문서와 그림 파일이 두 대상에 게시되고 재실행 시 같은 페이지 갱신 |
@@ -256,7 +266,8 @@ date: 2026-12-17
   - 관측·사용량 기능을 별도 단위로 뗄지 (현재는 `gatejigi usage` 로 축소하는 기존 설계 유지)
 - 확인하지 못한 것
   - Notion API 의 이미지 업로드 방식과 제한
-  - 네 호스트 각각의 스킬 설치 경로 (`gatejigi` 의 `08` 지원표 확인 결과를 재사용할 수 있는지)
+  - 네 호스트 각각의 스킬 설치 경로 (D0 에서 실제 설치로 확인)
+  - 라이선스 (공개 저장소이므로 선택 필요. 사용자 결정 전까지 LICENSE 파일을 두지 않음)
 
 ## 12. 구현자에게 맡기는 것
 
