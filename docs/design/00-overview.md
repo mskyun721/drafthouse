@@ -267,7 +267,12 @@ date: 2026-12-17
 - 확인하지 못한 것
   - Notion API 의 이미지 업로드 방식과 제한
   - 네 호스트 각각의 스킬 설치 경로 (D0 에서 실제 설치로 확인)
-  - 라이선스: MIT 로 결정(사용자 결정, 참고한 자료와 충돌 없다는 판단). 참고 자료별 라이선스를 개별 확인하지는 않았고, 코드를 이식할 때 원 라이선스를 확인
+  - 라이선스: MIT 로 결정(사용자 결정, 공개 배포용). 참고 자료 라이선스 조사(2026-12-19, GitHub API)
+    - MIT: drawio-skill, agent-toolkit, diagram-design, superpowers, wshobson/agents, vercel-labs/skills, c4-skills, mattpocock/skills, humanizer, awesome-copilot
+    - Apache-2.0: agent-plugins(awslabs), knowledge-work-plugins, archify
+    - 라이선스 없음: excalidraw-diagram-skill. `anthropics/skills` 는 저장소 전체 라이선스가 없고 스킬별로 다름
+    - 원칙: 이 저장소는 위 자료의 코드·문구를 복사하지 않고 구조와 규칙만 참고. 복사가 필요하면 MIT·Apache-2.0 자료만 허용하고 원 저작권 고지를 유지. 라이선스 없음·스킬별 라이선스 자료는 복사 금지
+    - 이식하는 agent-platform 코드는 사용자 본인 작업물
 
 ## 12. 구현자에게 맡기는 것
 
