@@ -80,6 +80,46 @@ def test_component_table_mismatch(tmp_path):
     ]
 
 
+def test_unrelated_id_table_is_not_a_component_table(tmp_path):
+    table = "\n| ID | 뜻 |\n|---|---|\n| E001 | 입력 오류 |\n| E002 | 시간 초과 |\n"
+    assert messages(figure_project(tmp_path, IMAGE + table, bundle())) == []
+
+
+def test_component_table_under_subheading_and_bold_header(tmp_path):
+    text = "## 흐름\n\n" + IMAGE + "\n### 구성요소\n\n| **ID** | 설명 |\n|---|---|\n| input | 입력 |\n| ghost | 없음 |\n"
+    assert messages(figure_project(tmp_path, text, bundle())) == [
+        "error: 구성요소 표의 식별자가 그림에 없음: ghost",
+        "warn: 그림의 요소가 구성요소 표에 없음: verify",
+    ]
+
+
+def test_caption_number_may_differ(tmp_path):
+    text = f"![{ALT}](fig/login/login.svg)\n\n그림 3. 로그인 흐름\n"
+    assert messages(figure_project(tmp_path, text, bundle())) == []
+
+
+def test_other_image_in_bundle_folder_is_ignored(tmp_path):
+    root = figure_project(tmp_path, "![](fig/login/other.png)\n", bundle(visual_check=False))
+    (root / "docs/fig/login/other.png").write_bytes(b"x")
+    assert messages(root) == []
+
+
+def test_non_integer_format_version_is_rejected(tmp_path):
+    assert messages(figure_project(tmp_path, IMAGE, bundle(format_version="2"))) == [
+        "warn: 그림 묶음 형식 버전을 알 수 없음: fig/login/login.svg"
+    ]
+
+
+def test_figure_output_with_spaces_and_brackets_round_trips(tmp_path, capsys):
+    root = project(tmp_path, {"docs/my fig/login.svg": "<svg/>", "docs/my fig/figure.json": bundle(alt="입력[ID] 확인", caption="")})
+    assert dh.main(["figure", str(root / "docs/my fig"), "--doc", str(root / "docs/a.md")]) == 0
+    out = capsys.readouterr().out
+    (root / "docs/a.md").write_text(out, encoding="utf-8")
+    assert messages(root) == []
+    (root / "docs/my fig/login.svg").unlink()
+    assert messages(root) == [f"error: 그림 파일 없음: my fig/login.svg"]
+
+
 def test_table_without_id_column_or_in_other_section_is_ignored(tmp_path):
     other = "\n| 이름 | 값 |\n|---|---|\n| audit | 1 |\n\n## 다음\n\n| ID | 설명 |\n|---|---|\n| REQ-1 | 요구 |\n"
     assert messages(figure_project(tmp_path, IMAGE + other, bundle())) == []

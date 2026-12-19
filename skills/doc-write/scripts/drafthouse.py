@@ -33,6 +33,29 @@ SKIP_DIRS = {"node_modules"}
 FIGURE_FILE = "figure.json"
 FIGURE_FORMAT = 1  # 읽을 수 있는 그림 묶음 형식 버전의 상한
 ID_HEADERS = ("id", "식별자")
+SKILL_KEYS = ("name", "description", "license", "allowed-tools", "metadata", "compatibility")
+INVISIBLE = "\u200b\u200c\u2060\ufeff"
+# 대화 응답에서 문서로 딸려 온 문구. 문서 안에서 쓸 일이 드문 것만 둔다.
+CHAT_RESIDUE = (
+    "도움이 되셨기를",
+    "도움이 되었기를",
+    "도움이 되길 바랍니다",
+    "궁금한 점이 있으시면",
+    "추가로 필요한 것이 있으면",
+    "더 필요한 것이 있으면",
+    "물론입니다",
+    "좋은 질문입니다",
+    "AI 언어 모델로서",
+    "제 지식 컷오프",
+    "제가 학습한 시점",
+    "i hope this helps",
+    "let me know if you",
+    "feel free to ask",
+    "great question",
+    "as an ai language model",
+    "my knowledge cutoff",
+    "as of my last update",
+)
 
 # 접두가 정해진 토큰 형태만 본다. 일반 문장("password: 8자 이상")은 걸리지 않는다.
 SECRET_PATTERNS: dict[str, re.Pattern[str]] = {
@@ -56,9 +79,17 @@ _STR = r'"((?:[^"\\]|\\.)*)"|\'([^\']*)\''
 _KEY = r'"([^"]*)"|\'([^\']*)\'|([A-Za-z0-9_-]+)'
 _FENCE = re.compile(r"(`{3,}|~{3,})")
 _HEADING = re.compile(r"(#{1,6})[ \t]+(.+?)(?:[ \t]+#+)?[ \t]*$")
-_LINK = re.compile(r"(!?)\[([^\]]*)\]\(\s*(?:<([^>]*)>|([^)\s]+))(?:\s+(?:\"[^\"]*\"|'[^']*'))?\s*\)")
+_LINK = re.compile(r"(!?)\[((?:[^\]\\]|\\.)*)\]\(\s*(?:<([^>]*)>|([^)\s]+))(?:\s+(?:\"[^\"]*\"|'[^']*'))?\s*\)")
 _SCHEME = re.compile(r"[A-Za-z][A-Za-z0-9+.-]*:")
 _COMMENT = re.compile(r"<!--.*?-->", re.DOTALL)
+_INLINE_CODE = re.compile(r"`[^`]*`")
+_PLACEHOLDER = re.compile(r"(?<![A-Za-z0-9_])(?:TODO|TBD|FIXME)(?![A-Za-z0-9_])|여기에 입력|내용을 입력")
+_ANGLE = re.compile(r"(?<![A-Za-z0-9_])<[^<>\s/!:][^<>:]*>")
+_NOTE_DEF = re.compile(r"[ \t>]*\[\^([^\]\s]+)\]:")
+_NOTE_REF = re.compile(r"\[\^([^\]\s]+)\]")
+_CAPTION_NUMBER = re.compile(r"(?:그림|표|Figure|Fig\.?)\s*\d+[.:]?\s*", re.IGNORECASE)
+_SKILL_NAME = re.compile(r"[a-z0-9]+(?:-[a-z0-9]+)*")
+_SKILL_FILE = re.compile(r"(?:(?<=[`\s(])|^)((?:references|assets|scripts)/[^`\s)]+)")
 _TABLE_RULE = re.compile(r"\|?[ \t]*:?-+:?[ \t]*(?:\|[ \t]*:?-+:?[ \t]*)*\|?")
 
 
@@ -111,17 +142,29 @@ def check_skill(skill_dir: Path) -> list[str]:
     fm = parse_frontmatter(text)
     if not fm:
         return ["front-matter 없음 또는 닫히지 않음"]
+    unknown = sorted(set(fm) - set(SKILL_KEYS))
+    if unknown:
+        reasons.append(f"front-matter 에 허용하지 않는 키: {', '.join(unknown)}")
     name = fm.get("name", "")
     if not 1 <= len(name) <= MAX_NAME:
         reasons.append(f"name 길이는 1~{MAX_NAME}자여야 함")
+    elif not _SKILL_NAME.fullmatch(name):
+        reasons.append("name 은 소문자·숫자와 하이픈만 사용, 하이픈으로 시작·끝나거나 연속하면 안 됨")
     elif name != skill_dir.name:
         reasons.append(f"name({name})이 폴더 이름({skill_dir.name})과 다름")
     description = fm.get("description", "")
     if not 1 <= len(description) <= MAX_DESCRIPTION:
         reasons.append(f"description 길이는 1~{MAX_DESCRIPTION}자여야 함")
+    if "<" in description or ">" in description:
+        reasons.append("description 에 꺾쇠 괄호를 쓸 수 없음")
     body_lines = len(body_of(text).strip("\n").splitlines())
     if body_lines > MAX_BODY_LINES:
         reasons.append(f"본문 {body_lines}줄, {MAX_BODY_LINES}줄 이하여야 함")
+    spans = _INLINE_CODE.findall(body_of(text)) + [f"({m[2] or m[3]})" for m in _LINK.findall(body_of(text))]
+    paths = [path.split("#")[0].rstrip(".,") for span in spans for path in _SKILL_FILE.findall(span)]
+    for rel in dict.fromkeys(paths):
+        if rel and not re.search(r"[<>*]", rel) and not (skill_dir / rel).exists():
+            reasons.append(f"참조한 파일 없음: {rel}")
     return reasons
 
 
@@ -319,6 +362,7 @@ class Finding:
 
 
 def parse_doc(path: Path, text: str) -> Doc:
+    text = text.removeprefix("\ufeff")  # 맨 앞 BOM 은 내용이 아님
     lines = text.splitlines()
     fm: dict[str, str] = {}
     fm_closed = True
@@ -411,7 +455,8 @@ def local_links(doc: Doc, root: Path) -> list[Link]:
             if not clean:
                 continue
             dest = root / clean.lstrip("/") if clean.startswith("/") else doc.path.parent / clean
-            found.append(Link(i, bool(match.group(1)), match.group(2).strip(), target, dest))
+            label = re.sub(r"\\(.)", r"\1", match.group(2)).strip()
+            found.append(Link(i, bool(match.group(1)), label, target, dest))
     return found
 
 
@@ -448,7 +493,9 @@ def load_figure(folder: Path) -> Figure | str | None:
     if not isinstance(data, dict):
         return "읽을 수 없음"
     version = data.get("format_version")
-    if isinstance(version, int) and not isinstance(version, bool) and version > FIGURE_FORMAT:
+    if not isinstance(version, int) or isinstance(version, bool) or version < 1:
+        return "형식 버전을 알 수 없음"
+    if version > FIGURE_FORMAT:
         return f"형식 버전 {version} 는 지원하지 않음"
 
     def text(value: object) -> str:
@@ -471,11 +518,14 @@ def load_figure(folder: Path) -> Figure | str | None:
 
 
 def _cells(line: str) -> list[str]:
-    return [cell.strip().strip("`").strip() for cell in line.strip().strip("|").split("|")]
+    return [cell.strip().strip("`*").strip() for cell in line.strip().strip("|").split("|")]
 
 
-def _component_ids(doc: Doc, start: int, stop: int) -> tuple[int, list[str]] | None:
-    """start~stop 줄 사이에서 첫 열 제목이 ID 인 첫 표의 (제목 줄 위치, 식별자 목록)."""
+def _component_ids(doc: Doc, start: int, stop: int, known: tuple[str, ...]) -> tuple[int, list[str]] | None:
+    """start~stop 줄 사이에서 구성요소 표의 (제목 줄 위치, 식별자 목록).
+
+    첫 열 제목이 ID 이고 그림의 요소 식별자를 하나 이상 담은 첫 표만 구성요소 표로 본다.
+    """
     for i in range(start, stop - 1):
         if doc.code[i] or "|" not in doc.lines[i] or not _TABLE_RULE.fullmatch(doc.lines[i + 1].strip()):
             continue
@@ -487,19 +537,30 @@ def _component_ids(doc: Doc, start: int, stop: int) -> tuple[int, list[str]] | N
                 break
             if _cells(doc.lines[row])[0]:
                 ids.append(_cells(doc.lines[row])[0])
-        return i, ids
+        if any(name in known for name in ids):
+            return i, ids
     return None
+
+
+def _figure_scope(doc: Doc, index: int, images: list[int]) -> int:
+    """그림 줄 다음부터 구성요소 표를 찾을 범위의 끝. 다음 그림, 또는 그림이 속한 절이 끝나는 제목."""
+    current = [h.level for h in doc.headings if h.line - 1 < index]
+    level = current[-1] if current else 0
+    stops = [h.line - 1 for h in doc.headings if h.line - 1 > index and h.level <= level]
+    stops += [i for i in images if i > index]
+    return min(stops, default=len(doc.lines))
 
 
 def _check_figures(doc: Doc, links: list[Link]) -> list[Finding]:
     found: list[Finding] = []
     images = [link for link in links if link.image and link.dest.is_file()]
-    stops = sorted({h.line - 1 for h in doc.headings} | {link.index for link in images} | {len(doc.lines)})
     body = [doc.lines[i] for i in range(doc.body_start, len(doc.lines)) if not doc.code[i]]
     for link in images:
         figure = load_figure(link.dest.parent)
         if figure is None:
             continue
+        if isinstance(figure, Figure) and figure.images and link.dest.name not in figure.images:
+            continue  # 묶음 폴더에 있지만 그 묶음의 그림이 아닌 파일
 
         def report(level: str, message: str, index: int = link.index) -> None:
             found.append(Finding(doc.path, index + 1, level, message))
@@ -515,9 +576,11 @@ def _check_figures(doc: Doc, links: list[Link]) -> list[Finding]:
             report("warn", f"대체 텍스트 없음, 그림 묶음의 alt 사용: {link.target}")
         elif figure.alt and link.text != figure.alt:
             report("warn", f"대체 텍스트가 그림 묶음과 다름: {link.target}")
-        if figure.caption and not any(figure.caption in line for line in body):
+        caption = _CAPTION_NUMBER.sub("", figure.caption, count=1) if figure.caption else ""
+        if caption and not any(caption in line for line in body):
             report("warn", f"그림 캡션 없음: {figure.caption}")
-        table = _component_ids(doc, link.index + 1, next(s for s in stops if s > link.index)) if figure.ids else None
+        scope = _figure_scope(doc, link.index, [item.index for item in images])
+        table = _component_ids(doc, link.index + 1, scope, figure.ids) if figure.ids else None
         if table:
             index, ids = table
             for name in dict.fromkeys(ids):
@@ -536,6 +599,47 @@ def _check_secrets(doc: Doc) -> list[Finding]:
         for name, pattern in SECRET_PATTERNS.items()
         if pattern.search(line)
     ]
+
+
+def _prose(doc: Doc) -> list[tuple[int, str]]:
+    """코드 블록과 인라인 코드를 뺀 본문 줄."""
+    return [
+        (i, _INLINE_CODE.sub("", doc.lines[i])) for i in range(doc.body_start, len(doc.lines)) if not doc.code[i]
+    ]
+
+
+def _check_text(doc: Doc) -> list[Finding]:
+    found: list[Finding] = []
+    heading_lines = {h.line - 1 for h in doc.headings}
+    defined: dict[str, int] = {}
+    used: dict[str, int] = {}
+    for i, line in _prose(doc):
+        marks = _PLACEHOLDER.findall(line)
+        if i in heading_lines:
+            marks += _ANGLE.findall(line)
+        found += [Finding(doc.path, i + 1, "error", f"남은 자리 표시: {mark}") for mark in dict.fromkeys(marks)]
+        lowered = line.lower()
+        for phrase in CHAT_RESIDUE:
+            if phrase.lower() in lowered:
+                found.append(Finding(doc.path, i + 1, "warn", f"대화체 잔여 문구: {phrase}"))
+        for ch in dict.fromkeys(c for c in line if c in INVISIBLE):
+            found.append(Finding(doc.path, i + 1, "warn", f"보이지 않는 문자: U+{ord(ch):04X}"))
+        definition = _NOTE_DEF.match(line)
+        if definition:
+            name = definition.group(1).lower()
+            if name in defined:
+                found.append(Finding(doc.path, i + 1, "warn", f"중복 정의된 각주: [^{definition.group(1)}]"))
+            defined.setdefault(name, i)
+            line = line[definition.end() :]
+        for name in _NOTE_REF.findall(line):
+            used.setdefault(name.lower(), i)
+    found += [
+        Finding(doc.path, i + 1, "error", f"정의 없는 각주: [^{name}]") for name, i in used.items() if name not in defined
+    ]
+    found += [
+        Finding(doc.path, i + 1, "warn", f"쓰이지 않은 각주: [^{name}]") for name, i in defined.items() if name not in used
+    ]
+    return found
 
 
 def _check_typed(doc: Doc, template: Template) -> list[Finding]:
@@ -570,13 +674,16 @@ def check_doc(doc: Doc, root: Path, config: Config, templates: dict[str, Templat
     if not doc.fm_closed:
         found.append(Finding(doc.path, 1, "error", "front-matter 가 닫히지 않음"))
     kind = resolve_kind(doc, root, config)
-    if kind and kind in templates:
+    typed = bool(kind and kind in templates)
+    if typed:
         found += _check_typed(doc, templates[kind])
     elif kind:
         found.append(Finding(doc.path, 1, "warn", f"유형 {kind} 의 템플릿 없음, 공통 검사만 적용"))
     links = local_links(doc, root)
     found += _check_links(doc, links)
     found += _check_figures(doc, links)
+    if typed:
+        found += _check_text(doc)
     found += _check_secrets(doc)
     return sorted(dict.fromkeys(found), key=lambda f: (f.line, f.level, f.message))
 
@@ -686,7 +793,9 @@ def run_figure(target: Path, doc: Path | None) -> int:
         return 2
     base = doc.parent if doc else Path.cwd()
     rel = Path(os.path.relpath((folder / names[0]).resolve(), base.resolve())).as_posix()
-    print(f"![{figure.alt}]({rel})")
+    alt = re.sub(r"([\\\[\]])", r"\\\1", figure.alt)
+    dest = f"<{rel}>" if re.search(r"[\s()]", rel) else rel
+    print(f"![{alt}]({dest})")
     if figure.caption:
         print(f"\n{figure.caption}")
     return 0

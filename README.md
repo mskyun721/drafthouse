@@ -25,7 +25,7 @@
 프로젝트 루트에서 실행. Python 3.10 이상, 추가 설치 없음
 
 ```
-python3 <스킬 폴더>/scripts/drafthouse.py check [경로...]   # 형식, 필수 절, 빈 절, 링크·그림 참조, 그림 묶음 대조, 비밀 형태 문자열
+python3 <스킬 폴더>/scripts/drafthouse.py check [경로...]   # 형식, 필수 절, 빈 절, 남은 자리 표시, 링크·그림 참조, 각주, 그림 묶음 대조, 비밀 형태 문자열
 python3 <스킬 폴더>/scripts/drafthouse.py list [경로...]    # 유형, 상태, 날짜, 제목, 경로
 python3 <스킬 폴더>/scripts/drafthouse.py figure <묶음>     # 그림 묶음의 대체 텍스트·캡션으로 삽입 문구 출력
 python3 <스킬 폴더>/scripts/drafthouse.py doctor            # 설치 상태
