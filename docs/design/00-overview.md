@@ -266,7 +266,7 @@ date: 2026-12-17
   - 관측·사용량 기능을 별도 단위로 뗄지 (현재는 `gatejigi usage` 로 축소하는 기존 설계 유지)
 - 확인하지 못한 것
   - Notion API 의 이미지 업로드 방식과 제한
-  - 네 호스트 각각의 스킬 설치 경로 (D0 에서 실제 설치로 확인)
+  - 네 호스트 각각의 스킬 설치 경로: D0 에서 `claude plugin validate` 통과와 스킬 폴더 복사 후 `doctor` 통과까지만 확인. 실제 `/plugin marketplace add` 설치와 나머지 세 호스트는 확인하지 못함
   - 라이선스: MIT 로 결정(사용자 결정, 공개 배포용). 참고 자료 라이선스 조사(2026-12-19, GitHub API)
     - MIT: drawio-skill, agent-toolkit, diagram-design, superpowers, wshobson/agents, vercel-labs/skills, c4-skills, mattpocock/skills, humanizer, awesome-copilot
     - Apache-2.0: agent-plugins(awslabs), knowledge-work-plugins, archify
