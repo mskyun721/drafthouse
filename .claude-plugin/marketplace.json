@@ -1,6 +1,9 @@
 {
   "name": "drafthouse",
-  "owner": { "name": "mskyun721" },
+  "description": "문서 작성 스킬 모음",
+  "owner": {
+    "name": "mskyun721"
+  },
   "plugins": [
     {
       "name": "drafthouse",
