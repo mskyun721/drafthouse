@@ -1,0 +1,11 @@
+{
+  "name": "drafthouse",
+  "owner": { "name": "mskyun721" },
+  "plugins": [
+    {
+      "name": "drafthouse",
+      "source": "./",
+      "description": "문서 작성 스킬: 보고서, 게시물, SOP, 설명서, 기획서"
+    }
+  ]
+}
