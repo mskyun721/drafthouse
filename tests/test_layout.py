@@ -31,11 +31,20 @@ def test_description_length(path):
     assert 1 <= len(fm["description"]) <= 1024
 
 
-@pytest.mark.parametrize("path", SKILLS)
+@pytest.mark.parametrize("path", sorted(p for p in (ROOT / "skills").rglob("*") if p.suffix in (".md", ".py")))
 def test_no_domain_terms(path):
     text = path.read_text(encoding="utf-8")
     for term in ("매수", "매도", "종목"):
         assert term not in text
+
+
+@pytest.mark.parametrize("kind", dh.BUILTIN_KINDS)
+def test_builtin_kind_files(kind):
+    skill = ROOT / "skills" / "doc-write"
+    template = skill / "assets" / "templates" / f"{kind}.md"
+    assert dh.parse_frontmatter(template.read_text(encoding="utf-8"))["kind"] == kind
+    assert (skill / "references" / f"{kind}.md").is_file()
+    assert f"| {kind} |" in (skill / "SKILL.md").read_text(encoding="utf-8")
 
 
 def test_body_line_limit(tmp_path):
