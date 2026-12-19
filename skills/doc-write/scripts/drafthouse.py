@@ -5,6 +5,7 @@ from __future__ import annotations
 import argparse
 import fnmatch
 import json
+import os
 import re
 import sys
 from dataclasses import dataclass, field
@@ -29,6 +30,9 @@ STATUSES = ("draft", "approved", "rejected")
 NEUTRAL_FIELDS = ("title", "status", "date")
 OPTIONAL_MARK = "(선택)"
 SKIP_DIRS = {"node_modules"}
+FIGURE_FILE = "figure.json"
+FIGURE_FORMAT = 1  # 읽을 수 있는 그림 묶음 형식 버전의 상한
+ID_HEADERS = ("id", "식별자")
 
 # 접두가 정해진 토큰 형태만 본다. 일반 문장("password: 8자 이상")은 걸리지 않는다.
 SECRET_PATTERNS: dict[str, re.Pattern[str]] = {
@@ -52,9 +56,10 @@ _STR = r'"((?:[^"\\]|\\.)*)"|\'([^\']*)\''
 _KEY = r'"([^"]*)"|\'([^\']*)\'|([A-Za-z0-9_-]+)'
 _FENCE = re.compile(r"(`{3,}|~{3,})")
 _HEADING = re.compile(r"(#{1,6})[ \t]+(.+?)(?:[ \t]+#+)?[ \t]*$")
-_LINK = re.compile(r"(!?)\[[^\]]*\]\(\s*(?:<([^>]*)>|([^)\s]+))(?:\s+(?:\"[^\"]*\"|'[^']*'))?\s*\)")
+_LINK = re.compile(r"(!?)\[([^\]]*)\]\(\s*(?:<([^>]*)>|([^)\s]+))(?:\s+(?:\"[^\"]*\"|'[^']*'))?\s*\)")
 _SCHEME = re.compile(r"[A-Za-z][A-Za-z0-9+.-]*:")
 _COMMENT = re.compile(r"<!--.*?-->", re.DOTALL)
+_TABLE_RULE = re.compile(r"\|?[ \t]*:?-+:?[ \t]*(?:\|[ \t]*:?-+:?[ \t]*)*\|?")
 
 
 class ConfigError(Exception):
@@ -383,22 +388,144 @@ def resolve_kind(doc: Doc, root: Path, config: Config) -> str:
     return ""
 
 
-def _check_links(doc: Doc, root: Path) -> list[Finding]:
-    found: list[Finding] = []
+@dataclass(frozen=True)
+class Link:
+    index: int  # 줄의 0부터 세는 위치
+    image: bool
+    text: str
+    target: str
+    dest: Path
+
+
+def local_links(doc: Doc, root: Path) -> list[Link]:
+    """코드 밖에서 프로젝트 안의 파일을 가리키는 링크와 그림 참조."""
+    found: list[Link] = []
     for i in range(doc.body_start, len(doc.lines)):
         if doc.code[i]:
             continue
         for match in _LINK.finditer(re.sub(r"`[^`]*`", "", doc.lines[i])):
-            target = match.group(2) if match.group(2) is not None else match.group(3)
+            target = match.group(3) if match.group(3) is not None else match.group(4)
             if not target or target.startswith(("#", "//")) or _SCHEME.match(target):
                 continue
             clean = unquote(re.split(r"[#?]", target, maxsplit=1)[0])
             if not clean:
                 continue
             dest = root / clean.lstrip("/") if clean.startswith("/") else doc.path.parent / clean
-            if not dest.exists():
-                label = "그림 파일 없음" if match.group(1) else "깨진 링크"
-                found.append(Finding(doc.path, i + 1, "error", f"{label}: {target}"))
+            found.append(Link(i, bool(match.group(1)), match.group(2).strip(), target, dest))
+    return found
+
+
+def _check_links(doc: Doc, links: list[Link]) -> list[Finding]:
+    return [
+        Finding(doc.path, link.index + 1, "error", f"{'그림 파일 없음' if link.image else '깨진 링크'}: {link.target}")
+        for link in links
+        if not link.dest.exists()
+    ]
+
+
+# ---------- 그림 묶음 ----------
+
+
+@dataclass(frozen=True)
+class Figure:
+    alt: str
+    caption: str
+    ids: tuple[str, ...]
+    rendered: bool
+    visual_check: bool
+    images: tuple[str, ...]  # 렌더 결과 파일 이름, SVG 먼저
+
+
+def load_figure(folder: Path) -> Figure | str | None:
+    """그림 묶음을 읽는다. 묶음이 없으면 None, 쓸 수 없으면 그 이유."""
+    path = folder / FIGURE_FILE
+    if not path.is_file():
+        return None
+    try:
+        data = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, UnicodeDecodeError, json.JSONDecodeError):
+        return "읽을 수 없음"
+    if not isinstance(data, dict):
+        return "읽을 수 없음"
+    version = data.get("format_version")
+    if isinstance(version, int) and not isinstance(version, bool) and version > FIGURE_FORMAT:
+        return f"형식 버전 {version} 는 지원하지 않음"
+
+    def text(value: object) -> str:
+        return value.strip() if isinstance(value, str) else ""
+
+    render = data.get("render") if isinstance(data.get("render"), dict) else {}
+    elements = data.get("elements") if isinstance(data.get("elements"), list) else []
+    ids = tuple(
+        str(item["id"]).strip() for item in elements if isinstance(item, dict) and str(item.get("id") or "").strip()
+    )
+    images = tuple(name for name in (text(render.get("svg")), text(render.get("png"))) if name)
+    return Figure(
+        text(data.get("alt")),
+        text(data.get("caption")),
+        ids,
+        render.get("rendered") is True,
+        data.get("visual_check") is True,
+        images,
+    )
+
+
+def _cells(line: str) -> list[str]:
+    return [cell.strip().strip("`").strip() for cell in line.strip().strip("|").split("|")]
+
+
+def _component_ids(doc: Doc, start: int, stop: int) -> tuple[int, list[str]] | None:
+    """start~stop 줄 사이에서 첫 열 제목이 ID 인 첫 표의 (제목 줄 위치, 식별자 목록)."""
+    for i in range(start, stop - 1):
+        if doc.code[i] or "|" not in doc.lines[i] or not _TABLE_RULE.fullmatch(doc.lines[i + 1].strip()):
+            continue
+        if _cells(doc.lines[i])[0].lower() not in ID_HEADERS:
+            continue
+        ids: list[str] = []
+        for row in range(i + 2, stop):
+            if doc.code[row] or "|" not in doc.lines[row]:
+                break
+            if _cells(doc.lines[row])[0]:
+                ids.append(_cells(doc.lines[row])[0])
+        return i, ids
+    return None
+
+
+def _check_figures(doc: Doc, links: list[Link]) -> list[Finding]:
+    found: list[Finding] = []
+    images = [link for link in links if link.image and link.dest.is_file()]
+    stops = sorted({h.line - 1 for h in doc.headings} | {link.index for link in images} | {len(doc.lines)})
+    body = [doc.lines[i] for i in range(doc.body_start, len(doc.lines)) if not doc.code[i]]
+    for link in images:
+        figure = load_figure(link.dest.parent)
+        if figure is None:
+            continue
+
+        def report(level: str, message: str, index: int = link.index) -> None:
+            found.append(Finding(doc.path, index + 1, level, message))
+
+        if isinstance(figure, str):
+            report("warn", f"그림 묶음 {figure}: {link.target}")
+            continue
+        if not figure.rendered:
+            report("warn", f"그림 렌더 안 함: {link.target}")
+        elif not figure.visual_check:
+            report("warn", f"그림 육안 확인 안 함: {link.target}")
+        if figure.alt and not link.text:
+            report("warn", f"대체 텍스트 없음, 그림 묶음의 alt 사용: {link.target}")
+        elif figure.alt and link.text != figure.alt:
+            report("warn", f"대체 텍스트가 그림 묶음과 다름: {link.target}")
+        if figure.caption and not any(figure.caption in line for line in body):
+            report("warn", f"그림 캡션 없음: {figure.caption}")
+        table = _component_ids(doc, link.index + 1, next(s for s in stops if s > link.index)) if figure.ids else None
+        if table:
+            index, ids = table
+            for name in dict.fromkeys(ids):
+                if name not in figure.ids:
+                    report("error", f"구성요소 표의 식별자가 그림에 없음: {name}", index)
+            for name in figure.ids:
+                if name not in ids:
+                    report("warn", f"그림의 요소가 구성요소 표에 없음: {name}", index)
     return found
 
 
@@ -447,9 +574,11 @@ def check_doc(doc: Doc, root: Path, config: Config, templates: dict[str, Templat
         found += _check_typed(doc, templates[kind])
     elif kind:
         found.append(Finding(doc.path, 1, "warn", f"유형 {kind} 의 템플릿 없음, 공통 검사만 적용"))
-    found += _check_links(doc, root)
+    links = local_links(doc, root)
+    found += _check_links(doc, links)
+    found += _check_figures(doc, links)
     found += _check_secrets(doc)
-    return sorted(found, key=lambda f: (f.line, f.level, f.message))
+    return sorted(dict.fromkeys(found), key=lambda f: (f.line, f.level, f.message))
 
 
 def collect_paths(root: Path, config: Config, targets: list[str]) -> tuple[list[Path], list[str]]:
@@ -545,6 +674,24 @@ def run_list(root: Path, targets: list[str], kind: str | None, status: str | Non
     return 0
 
 
+def run_figure(target: Path, doc: Path | None) -> int:
+    folder = target if target.is_dir() else target.parent
+    figure = load_figure(folder)
+    if not isinstance(figure, Figure):
+        print(f"그림 묶음 {figure or '없음'}: {folder}", file=sys.stderr)
+        return 2
+    names = [target.name] if target.is_file() else [name for name in figure.images if (folder / name).is_file()]
+    if not names:
+        print(f"렌더된 그림 파일 없음: {folder}", file=sys.stderr)
+        return 2
+    base = doc.parent if doc else Path.cwd()
+    rel = Path(os.path.relpath((folder / names[0]).resolve(), base.resolve())).as_posix()
+    print(f"![{figure.alt}]({rel})")
+    if figure.caption:
+        print(f"\n{figure.caption}")
+    return 0
+
+
 def doctor() -> int:
     checks: list[tuple[str, list[str]]] = []
     version = sys.version_info[:2]
@@ -588,9 +735,14 @@ def main(argv: list[str] | None = None) -> int:
         if name == "list":
             sub.add_argument("--kind")
             sub.add_argument("--status")
+    sub = commands.add_parser("figure", help="그림 묶음의 대체 텍스트와 캡션으로 삽입 문구 출력")
+    sub.add_argument("path", help="그림 묶음 폴더 또는 그 안의 그림 파일")
+    sub.add_argument("--doc", help="그림을 넣을 문서 경로. 상대 경로의 기준 (기본: 현재 폴더)")
     args = parser.parse_args(argv)
     if args.command == "doctor":
         return doctor()
+    if args.command == "figure":
+        return run_figure(Path(args.path), Path(args.doc) if args.doc else None)
     if args.command == "check":
         return run_check(Path(args.root), args.paths)
     return run_list(Path(args.root), args.paths, args.kind, args.status)

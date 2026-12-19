@@ -25,13 +25,15 @@
 프로젝트 루트에서 실행. Python 3.10 이상, 추가 설치 없음
 
 ```
-python3 <스킬 폴더>/scripts/drafthouse.py check [경로...]   # 형식, 필수 절, 빈 절, 링크·그림 참조, 비밀 형태 문자열
+python3 <스킬 폴더>/scripts/drafthouse.py check [경로...]   # 형식, 필수 절, 빈 절, 링크·그림 참조, 그림 묶음 대조, 비밀 형태 문자열
 python3 <스킬 폴더>/scripts/drafthouse.py list [경로...]    # 유형, 상태, 날짜, 제목, 경로
+python3 <스킬 폴더>/scripts/drafthouse.py figure <묶음>     # 그림 묶음의 대체 텍스트·캡션으로 삽입 문구 출력
 python3 <스킬 폴더>/scripts/drafthouse.py doctor            # 설치 상태
 ```
 
 - 경로를 주지 않으면 `docs/` 아래 문서가 대상
 - 문서 위치, 템플릿 폴더, 경로별 유형 규칙은 프로젝트 루트의 `drafthouse.toml` 로 지정 (선택)
+- 그림 옆에 그림 묶음(`figure.json`)이 있으면 `check` 가 렌더·육안 확인 여부, 대체 텍스트, 캡션, 구성요소 표의 식별자를 대조. 묶음이 없어도 동작
 - 검사 기준과 설정 형식: `skills/doc-write/references/commands.md`
 
 ## 라이선스
