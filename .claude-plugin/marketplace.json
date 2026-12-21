@@ -1,6 +1,6 @@
 {
   "name": "drafthouse",
-  "description": "문서 작성 스킬 모음",
+  "description": "문서 작성과 게시 스킬 모음",
   "owner": {
     "name": "mskyun721"
   },
@@ -8,7 +8,7 @@
     {
       "name": "drafthouse",
       "source": "./",
-      "description": "문서 작성 스킬: 보고서, 게시물, SOP, 설명서, 기획서"
+      "description": "문서 작성과 게시 스킬: 보고서, 게시물, SOP, 설명서, 기획서, Confluence·Notion 게시"
     }
   ]
 }

@@ -1,7 +1,7 @@
 {
   "name": "drafthouse",
-  "description": "문서 작성 스킬: 보고서, 게시물, SOP, 설명서, 기획서",
-  "version": "0.4.0",
+  "description": "문서 작성과 게시 스킬: 보고서, 게시물, SOP, 설명서, 기획서, Confluence·Notion 게시",
+  "version": "0.5.0",
   "author": { "name": "mskyun721" },
   "license": "MIT",
   "repository": "https://github.com/mskyun721/drafthouse"

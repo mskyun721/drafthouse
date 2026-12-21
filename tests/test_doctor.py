@@ -16,6 +16,7 @@ def write(tmp_path, text, name="x"):
 
 def test_real_skill_passes():
     assert dh.check_skill(SKILL) == []
+    assert dh.check_skill(ROOT / "skills" / "doc-publish") == []
 
 
 def test_name_mismatch(tmp_path):
