@@ -1,0 +1,21 @@
+---
+title: 주문 데이터
+---
+erDiagram
+  customer ||--o{ orders : places
+  orders ||--o{ order_item : contains
+  customer {
+    bigint id PK
+    varchar name
+  }
+  orders {
+    bigint id PK
+    bigint customer_id FK
+    timestamp ordered_at
+  }
+  order_item {
+    bigint id PK
+    bigint order_id FK
+    varchar product_name
+    int quantity
+  }

@@ -1,0 +1,55 @@
+<mxfile>
+  <diagram name="sample-network">
+    <mxGraphModel dx="1200" dy="600" grid="1" gridSize="10" page="0">
+      <root>
+        <mxCell id="0"/>
+        <mxCell id="1" parent="0"/>
+        <mxCell id="title" value="예시 서비스의 네트워크 구간" style="text;html=1;fontSize=16;align=left;" vertex="1" parent="1">
+          <mxGeometry x="40" y="20" width="400" height="30" as="geometry"/>
+        </mxCell>
+        <mxCell id="user" value="외부 사용자" style="ellipse;shape=cloud;whiteSpace=wrap;html=1;fontSize=14;" vertex="1" parent="1">
+          <mxGeometry x="40" y="150" width="120" height="70" as="geometry"/>
+        </mxCell>
+        <mxCell id="edge" value="공개 구간 (edge)" style="swimlane;startSize=30;html=1;fontSize=14;" vertex="1" parent="1">
+          <mxGeometry x="320" y="80" width="200" height="200" as="geometry"/>
+        </mxCell>
+        <mxCell id="proxy" value="proxy" style="shape=mxgraph.cisco.servers.standard_host;html=1;fontSize=14;verticalLabelPosition=bottom;verticalAlign=top;fillColor=#036897;strokeColor=#ffffff;" vertex="1" parent="edge">
+          <mxGeometry x="78" y="74" width="43" height="62" as="geometry"/>
+        </mxCell>
+        <mxCell id="internal" value="내부 구간 (internal, 외부 연결 없음)" style="swimlane;startSize=30;html=1;fontSize=14;" vertex="1" parent="1">
+          <mxGeometry x="700" y="80" width="380" height="200" as="geometry"/>
+        </mxCell>
+        <mxCell id="app" value="app" style="shape=mxgraph.cisco.servers.standard_host;html=1;fontSize=14;verticalLabelPosition=bottom;verticalAlign=top;fillColor=#036897;strokeColor=#ffffff;" vertex="1" parent="internal">
+          <mxGeometry x="70" y="74" width="43" height="62" as="geometry"/>
+        </mxCell>
+        <mxCell id="db" value="db" style="shape=cylinder3;whiteSpace=wrap;html=1;fontSize=14;boundedLbl=1;size=10;" vertex="1" parent="internal">
+          <mxGeometry x="260" y="70" width="60" height="70" as="geometry"/>
+        </mxCell>
+        <mxCell id="user-proxy" value="TCP 443" style="edgeStyle=orthogonalEdgeStyle;endArrow=classic;html=1;fontSize=14;" edge="1" parent="1" source="user" target="proxy">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="proxy-app" value="TCP 8080" style="edgeStyle=orthogonalEdgeStyle;endArrow=classic;html=1;fontSize=14;" edge="1" parent="1" source="proxy" target="app">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="app-db" value="TCP 5432" style="edgeStyle=orthogonalEdgeStyle;endArrow=classic;html=1;fontSize=14;" edge="1" parent="1" source="app" target="db">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="legend" value="범례" style="swimlane;startSize=24;html=1;" vertex="1" parent="1">
+          <mxGeometry x="40" y="320" width="480" height="110" as="geometry"/>
+        </mxCell>
+        <mxCell id="legend_cloud" value="외부 주체" style="ellipse;shape=cloud;whiteSpace=wrap;html=1;fontSize=10;" vertex="1" parent="legend">
+          <mxGeometry x="20" y="40" width="90" height="50" as="geometry"/>
+        </mxCell>
+        <mxCell id="legend_host" value="서버" style="shape=mxgraph.cisco.servers.standard_host;html=1;verticalLabelPosition=bottom;verticalAlign=top;fillColor=#036897;strokeColor=#ffffff;" vertex="1" parent="legend">
+          <mxGeometry x="160" y="34" width="29" height="42" as="geometry"/>
+        </mxCell>
+        <mxCell id="legend_store" value="저장소" style="shape=cylinder3;whiteSpace=wrap;html=1;boundedLbl=1;size=8;fontSize=10;" vertex="1" parent="legend">
+          <mxGeometry x="240" y="38" width="50" height="54" as="geometry"/>
+        </mxCell>
+        <mxCell id="legend_flow" value="화살표: 허용된 연결 (프로토콜 포트)" style="text;html=1;align=left;fontSize=10;" vertex="1" parent="legend">
+          <mxGeometry x="310" y="52" width="160" height="24" as="geometry"/>
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

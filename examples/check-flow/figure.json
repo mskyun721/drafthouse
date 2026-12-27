@@ -1,0 +1,59 @@
+{
+  "format_version": 1,
+  "kind": "flowchart",
+  "title": "domyeon check 의 묶음 검사 흐름",
+  "alt": "figure.json 을 읽어 형식이 틀리면 형식 오류를 보고하고 끝남. 맞으면 원본 형식을 검사하고, 원본 형식이 맞을 때만 내용을 검사한 뒤 렌더 상태를 확인해 결과를 보고",
+  "caption": "묶음 하나를 검사하는 순서",
+  "source": "check-flow.mmd",
+  "elements": [
+    {
+      "id": "start",
+      "name": "시작"
+    },
+    {
+      "id": "read",
+      "name": "figure.json 읽기"
+    },
+    {
+      "id": "valid",
+      "name": "형식이 맞는가"
+    },
+    {
+      "id": "failed",
+      "name": "형식 오류 보고"
+    },
+    {
+      "id": "source",
+      "name": "원본 형식 검사"
+    },
+    {
+      "id": "readable",
+      "name": "원본 형식이 맞는가"
+    },
+    {
+      "id": "content",
+      "name": "내용 검사"
+    },
+    {
+      "id": "render",
+      "name": "렌더 상태 확인"
+    },
+    {
+      "id": "done",
+      "name": "결과 보고"
+    }
+  ],
+  "evidence": [
+    "skills/fig-diagram/scripts/lib/domyeon/figure/check.py"
+  ],
+  "assumptions": [],
+  "render": {
+    "rendered": true,
+    "tool": "drawio",
+    "note": "drawio 로 렌더: mermaid 문법 오류를 잡지 못함",
+    "source_sha256": "963df1aa5e2f4147a43326589306058d508ac2534ff0bb3566ec628ea9899fb4",
+    "svg": "check-flow.svg",
+    "png": "check-flow.png"
+  },
+  "visual_check": true
+}

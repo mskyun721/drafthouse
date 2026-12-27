@@ -1,0 +1,82 @@
+{
+  "format_version": 1,
+  "kind": "swimlane",
+  "title": "그림 한 건을 만드는 절차",
+  "alt": "사용자가 그림을 요청하면 코딩 에이전트가 질문·종류·요소를 정해 원본을 쓰고, domyeon CLI 가 렌더함. 에이전트가 figure.json 을 채우면 CLI 가 검사하고, 에이전트가 그림을 확인해 틀리면 원본을 고쳐 다시 렌더하고 맞으면 결과를 보고",
+  "caption": "사용자, 코딩 에이전트, domyeon CLI 사이의 진행 순서",
+  "source": "figure-procedure.mmd",
+  "elements": [
+    {
+      "id": "user",
+      "name": "사용자"
+    },
+    {
+      "id": "agent",
+      "name": "코딩 에이전트"
+    },
+    {
+      "id": "tool",
+      "name": "domyeon CLI"
+    },
+    {
+      "id": "start",
+      "name": "시작"
+    },
+    {
+      "id": "ask",
+      "name": "그림 요청"
+    },
+    {
+      "id": "plan",
+      "name": "질문·종류·요소 정하기"
+    },
+    {
+      "id": "write",
+      "name": "원본 작성"
+    },
+    {
+      "id": "render",
+      "name": "렌더"
+    },
+    {
+      "id": "fill",
+      "name": "figure.json 채우기"
+    },
+    {
+      "id": "check",
+      "name": "검사"
+    },
+    {
+      "id": "look",
+      "name": "그림이 맞는가"
+    },
+    {
+      "id": "fix",
+      "name": "원본 수정"
+    },
+    {
+      "id": "report",
+      "name": "검증 결과 정리"
+    },
+    {
+      "id": "done",
+      "name": "끝"
+    }
+  ],
+  "evidence": [
+    "skills/fig-diagram/SKILL.md",
+    "skills/fig-diagram/references/bundle.md"
+  ],
+  "assumptions": [
+    "검사 오류를 고치는 반복과 수정 횟수 제한(최대 2회)은 그림에서 생략"
+  ],
+  "render": {
+    "rendered": true,
+    "tool": "drawio",
+    "note": "drawio 로 렌더: mermaid 문법 오류를 잡지 못함",
+    "source_sha256": "23ea26f08af7e9ed955fa01cc2a25000ea3501ab84e8adbd72289971a60ff381",
+    "svg": "figure-procedure.svg",
+    "png": "figure-procedure.png"
+  },
+  "visual_check": true
+}

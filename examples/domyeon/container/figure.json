@@ -1,0 +1,65 @@
+{
+  "format_version": 1,
+  "kind": "system-architecture",
+  "title": "domyeon 구성",
+  "alt": "domyeon 은 fig-diagram 스킬과 domyeon CLI 로 이루어짐. 코딩 에이전트는 스킬을 읽고 CLI 를 실행하며, CLI 는 프로젝트 폴더의 묶음을 읽고 쓰며 렌더 도구를 실행",
+  "caption": "domyeon 안의 두 부분과 바깥 요소의 관계",
+  "source": "container.mmd",
+  "elements": [
+    {
+      "id": "agent",
+      "name": "코딩 에이전트",
+      "type": "실행 단위",
+      "responsibility": "스킬 절차에 따라 원본을 쓰고 명령을 실행"
+    },
+    {
+      "id": "domyeon",
+      "name": "domyeon",
+      "type": "실행 단위",
+      "responsibility": "그리는 절차 제공, 그림 묶음 렌더와 점검"
+    },
+    {
+      "id": "skill",
+      "name": "fig-diagram 스킬",
+      "type": "파일",
+      "responsibility": "무엇을 어느 수준으로 그릴지 정하는 절차와 종류별 규칙"
+    },
+    {
+      "id": "cli",
+      "name": "domyeon CLI",
+      "type": "실행 단위",
+      "responsibility": "doctor, render, check 명령"
+    },
+    {
+      "id": "project",
+      "name": "프로젝트 폴더",
+      "type": "저장소",
+      "responsibility": "원본, 그림 묶음, 설치된 스킬 보관"
+    },
+    {
+      "id": "renderer",
+      "name": "렌더 도구",
+      "type": "외부 시스템",
+      "responsibility": "원본을 SVG·PNG 로 변환 (mmdc, drawio)"
+    }
+  ],
+  "evidence": [
+    "skills/fig-diagram/SKILL.md",
+    "skills/fig-diagram/scripts/lib/domyeon/cli.py",
+    ".claude-plugin/plugin.json",
+    "skills/fig-diagram/scripts/lib/domyeon/figure/render.py",
+    "skills/fig-diagram/scripts/lib/domyeon/figure/check.py"
+  ],
+  "assumptions": [],
+  "render": {
+    "rendered": true,
+    "tool": "drawio",
+    "note": "drawio 로 렌더: mermaid 문법 오류를 잡지 못함",
+    "source_sha256": "05de05e3071aa65a76de50f2ea97a3a3d2c07441a8884058a778beeda0d9654f",
+    "svg": "container.svg",
+    "png": "container.png"
+  },
+  "visual_check": true,
+  "level": "container",
+  "subject": "domyeon"
+}

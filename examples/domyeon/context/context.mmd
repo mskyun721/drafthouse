@@ -1,0 +1,14 @@
+---
+title: domyeon 맥락
+---
+flowchart LR
+  user[사용자] -->|그림 요청 대화| agent[코딩 에이전트]
+  agent -->|명령 실행 CLI| domyeon[domyeon]
+  agent -->|원본 작성 파일| project[(프로젝트 폴더)]
+  domyeon -->|묶음 읽기·쓰기 파일| project
+  domyeon -->|렌더 실행 로컬 프로세스| renderer[렌더 도구]
+
+  subgraph legend [범례]
+    legend_unit[사람·실행 단위]
+    legend_store[(저장소)]
+  end

@@ -1,0 +1,21 @@
+---
+title: domyeon CLI 의 check 경로 구성요소
+---
+flowchart TD
+  subgraph cli [domyeon CLI]
+    commands[commands] -->|호출| check[check]
+    commands -->|호출| views[views]
+    check -->|호출| source[source]
+    check -->|호출| content[content]
+    check -->|호출| legibility[legibility]
+    check -->|호출| scan[scan]
+    check -->|읽기| bundle[bundle]
+    content -->|호출| kinds[kinds]
+    content -->|호출| mermaid[mermaid]
+    content -->|호출| drawio[drawio]
+    source -->|호출| drawio
+  end
+
+  subgraph legend [범례]
+    legend_module[모듈]
+  end

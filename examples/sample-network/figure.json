@@ -1,0 +1,60 @@
+{
+  "format_version": 1,
+  "kind": "network-architecture",
+  "title": "예시 서비스의 네트워크 구간",
+  "alt": "외부 사용자가 공개 구간의 proxy 에 TCP 443 으로 연결하고, proxy 는 내부 구간의 app 에 TCP 8080 으로, app 은 같은 구간의 db 에 TCP 5432 로 연결",
+  "caption": "예시 구성 파일의 두 망과 허용된 연결",
+  "source": "sample-network.drawio",
+  "elements": [
+    {
+      "id": "user",
+      "name": "외부 사용자",
+      "type": "외부 주체"
+    },
+    {
+      "id": "edge",
+      "name": "공개 구간 (edge)",
+      "type": "구간"
+    },
+    {
+      "id": "internal",
+      "name": "내부 구간 (internal, 외부 연결 없음)",
+      "type": "구간"
+    },
+    {
+      "id": "proxy",
+      "name": "proxy",
+      "type": "서버"
+    },
+    {
+      "id": "app",
+      "name": "app",
+      "type": "서버"
+    },
+    {
+      "id": "db",
+      "name": "db",
+      "type": "저장소"
+    }
+  ],
+  "evidence": [
+    "examples/sample-network/compose.yaml"
+  ],
+  "assumptions": [
+    "proxy 는 edge 와 internal 두 망에 모두 연결되지만 진입점이라 공개 구간에 그림",
+    "구성 파일에는 포트만 있어 프로토콜은 기본값인 TCP 로 적음"
+  ],
+  "render": {
+    "rendered": true,
+    "tool": "drawio",
+    "note": "",
+    "source_sha256": "033e32cd718affd3ea58f02947d5360d157fbf2604cf91d757cad6670240eb83",
+    "svg": "sample-network.svg",
+    "png": "sample-network.png"
+  },
+  "visual_check": true,
+  "level": "deployment",
+  "evidence_sha256": {
+    "examples/sample-network/compose.yaml": "1bc68bece6139fa58c33b35b0ede4c822509d05d51ec9afc817cb1bf05c01577"
+  }
+}
