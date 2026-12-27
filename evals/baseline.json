@@ -3,10 +3,22 @@
   "ablation": "none",
   "runs_per_case": 3,
   "claude_version": "2.1.352",
-  "started_at": "2026-12-21T12:04:27.663Z",
-  "cost_usd": 2.67,
+  "started_at": "2026-12-27T12:45:48.079Z",
+  "cost_usd": 4.13,
   "cases": {
     "no-trigger-bar-chart": {
+      "runs": 3,
+      "passed": 3,
+      "any_pass": true,
+      "all_pass": true
+    },
+    "no-trigger-doc-publish-blog": {
+      "runs": 3,
+      "passed": 3,
+      "any_pass": true,
+      "all_pass": true
+    },
+    "no-trigger-doc-write-commit-message": {
       "runs": 3,
       "passed": 3,
       "any_pass": true,
@@ -43,6 +55,36 @@
       "all_pass": true
     },
     "no-trigger-write-sop": {
+      "runs": 3,
+      "passed": 3,
+      "any_pass": true,
+      "all_pass": true
+    },
+    "trigger-doc-publish-confluence-pull": {
+      "runs": 3,
+      "passed": 3,
+      "any_pass": true,
+      "all_pass": true
+    },
+    "trigger-doc-publish-notion": {
+      "runs": 3,
+      "passed": 3,
+      "any_pass": true,
+      "all_pass": true
+    },
+    "trigger-doc-write-report": {
+      "runs": 3,
+      "passed": 3,
+      "any_pass": true,
+      "all_pass": true
+    },
+    "trigger-doc-write-review": {
+      "runs": 3,
+      "passed": 3,
+      "any_pass": true,
+      "all_pass": true
+    },
+    "trigger-doc-write-sop": {
       "runs": 3,
       "passed": 3,
       "any_pass": true,
