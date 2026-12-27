@@ -1,0 +1,57 @@
+{
+  "format_version": 1,
+  "kind": "system-architecture",
+  "title": "domyeon 맥락",
+  "alt": "사용자가 코딩 에이전트에 그림을 요청하면 에이전트가 프로젝트 폴더에 원본을 쓰고 domyeon 을 실행하며, domyeon 은 렌더 도구를 실행하고 프로젝트 폴더의 묶음을 읽고 씀",
+  "caption": "domyeon 과 그것을 쓰는 주체, 바깥 도구",
+  "source": "context.mmd",
+  "elements": [
+    {
+      "id": "user",
+      "name": "사용자",
+      "type": "사람",
+      "responsibility": "그림을 요청하고 결과를 검수"
+    },
+    {
+      "id": "agent",
+      "name": "코딩 에이전트",
+      "type": "실행 단위",
+      "responsibility": "스킬 절차에 따라 원본을 쓰고 명령을 실행"
+    },
+    {
+      "id": "domyeon",
+      "name": "domyeon",
+      "type": "실행 단위",
+      "responsibility": "그리는 절차 제공, 그림 묶음 렌더와 점검"
+    },
+    {
+      "id": "project",
+      "name": "프로젝트 폴더",
+      "type": "저장소",
+      "responsibility": "원본, 그림 묶음, 설치된 스킬 보관"
+    },
+    {
+      "id": "renderer",
+      "name": "렌더 도구",
+      "type": "외부 시스템",
+      "responsibility": "원본을 SVG·PNG 로 변환 (mmdc, drawio)"
+    }
+  ],
+  "evidence": [
+    "docs/fig-diagram/README.md",
+    "skills/fig-diagram/scripts/lib/domyeon/cli.py",
+    "skills/fig-diagram/scripts/lib/domyeon/figure/render.py"
+  ],
+  "assumptions": [],
+  "render": {
+    "rendered": true,
+    "tool": "drawio",
+    "note": "drawio 로 렌더: mermaid 문법 오류를 잡지 못함",
+    "source_sha256": "c39eb279c84d2f0fbad97c3da940534b78954a10366f9b2e43e3652875ed7e99",
+    "svg": "context.svg",
+    "png": "context.png"
+  },
+  "visual_check": true,
+  "level": "context",
+  "subject": "domyeon"
+}

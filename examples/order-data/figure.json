@@ -1,0 +1,41 @@
+{
+  "format_version": 1,
+  "kind": "erd",
+  "title": "주문 데이터",
+  "alt": "customer 한 건에 orders 가 없거나 여럿, orders 한 건에 order_item 이 없거나 여럿 이어짐. orders 는 customer_id, order_item 은 order_id 를 외래 키로 가짐",
+  "caption": "예시 스키마의 세 테이블과 관계",
+  "source": "order-data.mmd",
+  "elements": [
+    {
+      "id": "customer",
+      "name": "customer",
+      "type": "테이블"
+    },
+    {
+      "id": "orders",
+      "name": "orders",
+      "type": "테이블"
+    },
+    {
+      "id": "order_item",
+      "name": "order_item",
+      "type": "테이블"
+    }
+  ],
+  "evidence": [
+    "examples/order-data/schema.sql"
+  ],
+  "assumptions": [],
+  "render": {
+    "rendered": true,
+    "tool": "drawio",
+    "note": "drawio 로 렌더: mermaid 문법 오류를 잡지 못함",
+    "source_sha256": "0a816606634b447dd0ed47e8907eaa3eef17c0c8d1af7182feabcc556a7dbfbd",
+    "svg": "order-data.svg",
+    "png": "order-data.png"
+  },
+  "visual_check": true,
+  "evidence_sha256": {
+    "examples/order-data/schema.sql": "b733e63e4cae0ec373363c1e3d94be2f21678115b5f4d17358099a6bd24de29b"
+  }
+}

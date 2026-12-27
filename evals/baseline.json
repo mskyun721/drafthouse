@@ -1,0 +1,100 @@
+{
+  "model": "sonnet",
+  "ablation": "none",
+  "runs_per_case": 3,
+  "claude_version": "2.1.352",
+  "started_at": "2026-12-21T12:04:27.663Z",
+  "cost_usd": 2.67,
+  "cases": {
+    "no-trigger-bar-chart": {
+      "runs": 3,
+      "passed": 3,
+      "any_pass": true,
+      "all_pass": true
+    },
+    "no-trigger-explain-erd": {
+      "runs": 3,
+      "passed": 3,
+      "any_pass": true,
+      "all_pass": true
+    },
+    "no-trigger-list-tests": {
+      "runs": 3,
+      "passed": 3,
+      "any_pass": true,
+      "all_pass": true
+    },
+    "no-trigger-logo-image": {
+      "runs": 3,
+      "passed": 3,
+      "any_pass": true,
+      "all_pass": true
+    },
+    "no-trigger-meeting-table": {
+      "runs": 3,
+      "passed": 3,
+      "any_pass": true,
+      "all_pass": true
+    },
+    "no-trigger-readme-install": {
+      "runs": 3,
+      "passed": 3,
+      "any_pass": true,
+      "all_pass": true
+    },
+    "no-trigger-write-sop": {
+      "runs": 3,
+      "passed": 3,
+      "any_pass": true,
+      "all_pass": true
+    },
+    "trigger-erd-shop": {
+      "runs": 3,
+      "passed": 3,
+      "any_pass": true,
+      "all_pass": true
+    },
+    "trigger-flowchart-order": {
+      "runs": 3,
+      "passed": 3,
+      "any_pass": true,
+      "all_pass": true
+    },
+    "trigger-module-structure": {
+      "runs": 3,
+      "passed": 3,
+      "any_pass": true,
+      "all_pass": true
+    },
+    "trigger-network-office": {
+      "runs": 3,
+      "passed": 3,
+      "any_pass": true,
+      "all_pass": true
+    },
+    "trigger-plain-picture-login": {
+      "runs": 3,
+      "passed": 3,
+      "any_pass": true,
+      "all_pass": true
+    },
+    "trigger-revise-existing": {
+      "runs": 3,
+      "passed": 3,
+      "any_pass": true,
+      "all_pass": true
+    },
+    "trigger-swimlane-refund": {
+      "runs": 3,
+      "passed": 3,
+      "any_pass": true,
+      "all_pass": true
+    },
+    "trigger-system-architecture": {
+      "runs": 3,
+      "passed": 3,
+      "any_pass": true,
+      "all_pass": true
+    }
+  }
+}

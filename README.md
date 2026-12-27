@@ -1,14 +1,15 @@
 # drafthouse
 
-문서를 쓰고 점검하고 게시하는 스킬 두 개
+문서를 쓰고 점검하고 게시하며 그림을 그리는 스킬 세 개. 서로 없어도 각각 단독으로 동작
 
 - `doc-write`: 보고서, 게시물, SOP, 설명서, 기획서를 근거와 함께 작성하고 점검
 - `doc-publish` (선택): 저장소의 문서를 Confluence 와 Notion 에 게시. 쓰지 않으면 설치하지 않아도 됨
+- `fig-diagram`: 플로우차트, 스윔레인, ERD, 소프트웨어·시스템·네트워크 아키텍처를 그리고 점검
 
 ## 설치
 
 - Claude Code: `/plugin marketplace add mskyun721/drafthouse` 후 `/plugin install drafthouse@drafthouse`
-- 직접 복사: `skills/doc-write/` 폴더를 호스트의 스킬 폴더(`.claude/skills/` 등)에 복사. 게시가 필요하면 `skills/doc-publish/` 도 복사
+- 직접 복사: `skills/doc-write/` 폴더를 호스트의 스킬 폴더(`.claude/skills/` 등)에 복사. 필요에 따라 `skills/doc-publish/`, `skills/fig-diagram/` 도 복사
 
 ## 문서 유형
 
@@ -39,6 +40,17 @@ python3 <스킬 폴더>/scripts/drafthouse.py doctor            # 설치 상태
 - 그림 옆에 그림 묶음(`figure.json`)이 있으면 `check` 가 렌더·육안 확인 여부, 대체 텍스트, 캡션, 구성요소 표의 식별자를 대조. 묶음이 없어도 동작
 - 검사 기준과 설정 형식: `skills/doc-write/references/commands.md`
 
+## 다이어그램
+
+```
+python3 <스킬 폴더>/scripts/domyeon.py render <원본>   # .mmd, .drawio 옆에 SVG·PNG 를 만들고 figure.json 갱신
+python3 <스킬 폴더>/scripts/domyeon.py check <경로>    # 그림 묶음의 형식·내용·배치·근거 검사
+```
+
+- 나머지 명령(`convert`, `diff`, `text`, `record`, `doctor`), 설정 `domyeon.toml`, 렌더 도구: [`docs/fig-diagram/README.md`](docs/fig-diagram/README.md)
+- 그림 묶음 형식: [`docs/fig-diagram/figure-format.md`](docs/fig-diagram/figure-format.md). 예시: [`examples/`](examples/)
+- 그림 내용을 외부 렌더 서비스로 보내지 않음
+
 ## 게시
 
 프로젝트 루트에서 실행. 게시 위치는 `.drafthouse/local.toml`, 인증은 환경 변수로 지정
@@ -53,7 +65,7 @@ python3 <스킬 폴더>/scripts/publish.py fetch <Confluence 페이지 주소>  
 - 게시한 페이지에 소유 표식을 남기고, 같은 제목의 표식 없는 페이지와 게시 이후 누군가 고친 페이지는 덮어쓰지 않고 중단
 - 문서가 참조한 그림 파일을 함께 올림. 비밀 형태 문자열이 있는 문서는 게시하지 않음
 - 설정 형식과 중단 사유: `skills/doc-publish/references/commands.md`
-- 실제 Confluence·Notion 에 게시해 검증하지 못함. 가짜 서버 테스트로만 확인
+- 실제 환경 확인 범위: Notion 새 페이지 게시(표, mermaid 코드 블록 포함). Notion 갱신과 그림 올리기, Confluence 는 가짜 서버 테스트로만 확인
 
 ## 라이선스
 

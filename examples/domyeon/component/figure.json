@@ -1,0 +1,102 @@
+{
+  "format_version": 1,
+  "kind": "software-architecture",
+  "title": "domyeon CLI 의 check 경로 구성요소",
+  "alt": "commands 가 check 와 views 를 호출하고, check 는 source, content, legibility, scan 을 호출하며 bundle 을 읽음. content 는 kinds, mermaid, drawio 를 호출하고 source 도 drawio 를 호출",
+  "caption": "check 명령이 거치는 모듈과 의존 방향",
+  "source": "component.mmd",
+  "elements": [
+    {
+      "id": "cli",
+      "name": "domyeon CLI",
+      "type": "실행 단위",
+      "responsibility": "doctor, render, check 명령"
+    },
+    {
+      "id": "commands",
+      "name": "commands",
+      "type": "모듈",
+      "responsibility": "render·check 명령의 진입"
+    },
+    {
+      "id": "check",
+      "name": "check",
+      "type": "모듈",
+      "responsibility": "묶음 하나의 검사 순서 조율"
+    },
+    {
+      "id": "views",
+      "name": "views",
+      "type": "모듈",
+      "responsibility": "같은 대상을 그린 묶음 사이의 식별자 대조"
+    },
+    {
+      "id": "source",
+      "name": "source",
+      "type": "모듈",
+      "responsibility": "원본 형식 검사"
+    },
+    {
+      "id": "content",
+      "name": "content",
+      "type": "모듈",
+      "responsibility": "원본을 읽어 공통 내용 검사"
+    },
+    {
+      "id": "legibility",
+      "name": "legibility",
+      "type": "모듈",
+      "responsibility": "본문 폭에서의 글자 크기 판정"
+    },
+    {
+      "id": "scan",
+      "name": "scan",
+      "type": "모듈",
+      "responsibility": "비밀·주소 형태 문자열 검사"
+    },
+    {
+      "id": "bundle",
+      "name": "bundle",
+      "type": "모듈",
+      "responsibility": "figure.json 읽기·쓰기와 필드 검사"
+    },
+    {
+      "id": "kinds",
+      "name": "kinds",
+      "type": "모듈",
+      "responsibility": "종류별 점검 규칙"
+    },
+    {
+      "id": "mermaid",
+      "name": "mermaid",
+      "type": "모듈",
+      "responsibility": "mermaid 원본에서 요소와 관계 읽기"
+    },
+    {
+      "id": "drawio",
+      "name": "drawio",
+      "type": "모듈",
+      "responsibility": "draw.io 원본에서 요소와 관계 읽기"
+    }
+  ],
+  "evidence": [
+    "skills/fig-diagram/scripts/lib/domyeon/figure/commands.py",
+    "skills/fig-diagram/scripts/lib/domyeon/figure/check.py",
+    "skills/fig-diagram/scripts/lib/domyeon/figure/content.py",
+    "skills/fig-diagram/scripts/lib/domyeon/figure/source.py"
+  ],
+  "assumptions": [
+    "check 경로만 그림. render 경로와 공용 모듈(model, findings, config, errors)로 가는 의존은 생략"
+  ],
+  "render": {
+    "rendered": true,
+    "tool": "drawio",
+    "note": "drawio 로 렌더: mermaid 문법 오류를 잡지 못함",
+    "source_sha256": "9072b022c6a09487be957badfe00b89923627e008143ba8096c8039f0d31f090",
+    "svg": "component.svg",
+    "png": "component.png"
+  },
+  "visual_check": true,
+  "level": "component",
+  "subject": "domyeon"
+}

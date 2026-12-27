@@ -1,0 +1,28 @@
+---
+title: 그림 한 건을 만드는 절차
+---
+flowchart TD
+  subgraph user [사용자]
+    start([시작]) --> ask[그림 요청]
+    done([끝])
+  end
+  subgraph agent [코딩 에이전트]
+    plan[질문·종류·요소 정하기] --> write[원본 작성]
+    fill[figure.json 채우기]
+    look{그림이 맞는가}
+    fix[원본 수정]
+    report[검증 결과 정리]
+  end
+  subgraph tool [domyeon CLI]
+    render[렌더]
+    check[검사]
+  end
+  ask -->|요청 내용| plan
+  write -->|원본 파일| render
+  render -->|SVG·PNG| fill
+  fill -->|묶음 폴더| check
+  check -->|검사 결과| look
+  look -->|맞음| report
+  look -->|틀림| fix
+  fix -->|원본 파일| render
+  report -->|결과 보고| done

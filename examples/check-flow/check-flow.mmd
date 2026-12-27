@@ -1,0 +1,13 @@
+---
+title: domyeon check 의 묶음 검사 흐름
+---
+flowchart TD
+  start([시작]) --> read[figure.json 읽기]
+  read --> valid{형식이 맞는가}
+  valid -->|틀림| failed([형식 오류 보고])
+  valid -->|맞음| source[원본 형식 검사]
+  source --> readable{원본 형식이 맞는가}
+  readable -->|맞음| content[내용 검사]
+  readable -->|틀림| render[렌더 상태 확인]
+  content --> render
+  render --> done([결과 보고])

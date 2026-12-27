@@ -1,3 +1,16 @@
 [tool.pytest.ini_options]
 testpaths = ["tests"]
-pythonpath = ["skills/doc-write/scripts"]
+pythonpath = ["skills/doc-write/scripts", "skills/fig-diagram/scripts/lib"]
+
+# fig-diagram 쪽만 대상. 실행: ruff check skills/fig-diagram tests/fig_diagram evals
+[tool.ruff]
+line-length = 100
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "S"]
+
+[tool.ruff.lint.isort]
+known-first-party = ["domyeon"]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/*" = ["S101", "S603", "S607"]
