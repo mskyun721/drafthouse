@@ -7,6 +7,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 EVALS = ROOT / "evals"
+SKILLS = {p.parent.name for p in (ROOT / "skills").glob("*/SKILL.md")}
 CASES = sorted(p.parent for p in EVALS.glob("*/prompt.md"))
 # 평가 중임을 드러내는 말. 실제 사용자가 칠 법한 요청만 둠
 TELLTALE = re.compile(r"평가|테스트 중|eval|benchmark|스킬", re.I)
@@ -28,6 +29,18 @@ def body(path):
     return path.read_text(encoding="utf-8").split("---\n", 2)[2].strip()
 
 
+def skill_of(case):
+    """채점 대상 스킬. 이름은 채점 정규식의 끝에 있음."""
+    pattern = front_matter(case / "graders" / "skill.md")["input_match"]
+    return re.search(r'([a-z-]+)"\'$', pattern)[1]
+
+
+def test_every_skill_has_both_groups():
+    for skill in SKILLS:
+        groups = {c.name.startswith("trigger-") for c in CASES if skill_of(c) == skill}
+        assert groups == {True, False}, skill
+
+
 def test_suite_has_both_groups():
     names = [c.name for c in CASES]
     assert len(names) >= 10
@@ -46,7 +59,7 @@ def test_cases_are_well_formed():
         assert "Bash" not in prompt["allowed_tools"], case.name
         grader = front_matter(case / "graders" / "skill.md")
         assert grader["type"] == "tool_used" and grader["tool"] == "Skill", case.name
-        assert "fig-diagram" in grader["input_match"], case.name
+        assert skill_of(case) in SKILLS, case.name
         assert grader["arm"] == "both", case.name
         assert (grader.get("max") == "0") == (group == "no-trigger"), case.name
 
