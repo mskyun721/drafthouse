@@ -65,7 +65,7 @@ python3 <스킬 폴더>/scripts/publish.py fetch <Confluence 페이지 주소>  
 - 게시한 페이지에 소유 표식을 남기고, 같은 제목의 표식 없는 페이지와 게시 이후 누군가 고친 페이지는 덮어쓰지 않고 중단
 - 문서가 참조한 그림 파일을 함께 올림. 비밀 형태 문자열이 있는 문서는 게시하지 않음
 - 설정 형식과 중단 사유: `skills/doc-publish/references/commands.md`
-- 실제 환경 확인 범위: Notion 새 페이지 게시(표, mermaid 코드 블록 포함). Notion 갱신과 그림 올리기, Confluence 는 가짜 서버 테스트로만 확인
+- 실제 환경 확인 범위: Notion 새 페이지 게시(표, mermaid 코드 블록, 그림 파일 포함)와 같은 페이지 갱신. Confluence 는 가짜 서버 테스트로만 확인
 
 ## 라이선스
 

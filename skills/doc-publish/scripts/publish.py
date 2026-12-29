@@ -13,6 +13,7 @@ import hashlib
 import json
 import os
 import re
+import ssl
 import sys
 import time
 import urllib.error
@@ -108,7 +109,13 @@ def http_transport(method: str, url: str, headers: dict, body: bytes | None) -> 
             return response.status, dict(response.headers), response.read()
     except urllib.error.HTTPError as exc:
         return exc.code, dict(exc.headers or {}), exc.read()
-    except (urllib.error.URLError, TimeoutError, OSError):
+    except (urllib.error.URLError, TimeoutError, OSError) as exc:
+        cause = getattr(exc, "reason", exc)
+        if isinstance(cause, ssl.SSLCertVerificationError):
+            raise PublishError(
+                "요청 실패: 서버 인증서를 확인하지 못함. 네트워크가 HTTPS 를 검사하는 환경인지 확인하고 "
+                "다른 네트워크에서 다시 실행"
+            ) from None
         raise PublishError("요청 실패: 서버에 연결하지 못했거나 시간 초과") from None
 
 
