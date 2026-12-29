@@ -64,6 +64,7 @@ def test_mmdc_renders_svg_and_png(source):
     assert result.rendered
     assert [call[0] for call in run.calls] == ["/bin/mmdc", "/bin/mmdc"]
     assert "-s" not in run.calls[0] and run.calls[1][-2:] == ["-s", "2"]
+    assert "-c" in run.calls[0] and "-c" in run.calls[1]
     assert (source.parent / "login.svg").read_bytes() == b"out:/bin/mmdc"
     assert (source.parent / "login.png").is_file()
     render = figure(source)["render"]
@@ -75,11 +76,16 @@ def test_mmdc_renders_svg_and_png(source):
 def test_mermaid_falls_back_to_drawio_with_note(source):
     run = FakeRun()
     render_source(source, ONLY_DRAWIO, run)
-    assert run.calls[0][:4] == ["/bin/drawio", "-x", "-f", "svg"]
-    assert run.calls[1][:6] == ["/bin/drawio", "-x", "-f", "png", "-s", "2"]
+    assert run.calls[0][:4] == ["/bin/drawio", "-x", "-f", "xml"]
+    assert run.calls[1][:4] == ["/bin/drawio", "-x", "-f", "svg"]
+    assert run.calls[2][:6] == ["/bin/drawio", "-x", "-f", "png", "-s", "2"]
+    assert [call[-1] for call in run.calls] == [str(source)] * 3
     render = figure(source)["render"]
     assert render["tool"] == "drawio"
-    assert render["note"] == "drawio 로 렌더: mermaid 문법 오류를 잡지 못함"
+    assert render["note"].split(" / ") == [
+        "drawio 로 렌더: mermaid 문법 오류를 잡지 못함",
+        "기본 스타일을 입히지 못해 렌더 도구의 모양 그대로 둠",
+    ]
 
 
 def test_existing_fields_and_unknown_keys_survive(source):

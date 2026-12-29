@@ -4,50 +4,50 @@
       <root>
         <mxCell id="0"/>
         <mxCell id="1" parent="0"/>
-        <mxCell id="title" value="예시 서비스의 네트워크 구간" style="text;html=1;fontSize=16;align=left;" vertex="1" parent="1">
+        <mxCell id="title" value="예시 서비스의 네트워크 구간" style="text;html=1;align=left;verticalAlign=middle;fontSize=20;fontStyle=1;fontColor=#0F172A;fontFamily=Pretendard,Apple SD Gothic Neo,Noto Sans KR,Noto Sans CJK KR,Malgun Gothic,sans-serif;" vertex="1" parent="1">
           <mxGeometry x="40" y="20" width="400" height="30" as="geometry"/>
         </mxCell>
-        <mxCell id="user" value="외부 사용자" style="ellipse;shape=cloud;whiteSpace=wrap;html=1;fontSize=14;" vertex="1" parent="1">
+        <mxCell id="user" value="외부 사용자" style="ellipse;shape=cloud;whiteSpace=wrap;html=1;fontSize=14;fillColor=#FFFFFF;strokeColor=#94A3B8;fontColor=#1E293B;fontFamily=Pretendard,Apple SD Gothic Neo,Noto Sans KR,Noto Sans CJK KR,Malgun Gothic,sans-serif;" vertex="1" parent="1">
           <mxGeometry x="40" y="150" width="120" height="70" as="geometry"/>
         </mxCell>
-        <mxCell id="edge" value="공개 구간 (edge)" style="swimlane;startSize=30;html=1;fontSize=14;" vertex="1" parent="1">
-          <mxGeometry x="320" y="80" width="200" height="200" as="geometry"/>
+        <mxCell id="edge" value="공개 구간 (edge)" style="rounded=1;absoluteArcSize=1;arcSize=20;container=1;collapsible=0;verticalAlign=top;align=left;spacingLeft=12;spacingTop=6;strokeColor=#CBD5E1;fontStyle=1;html=1;whiteSpace=wrap;fillColor=#F8FAFC;fontColor=#475569;fontSize=13;fontFamily=Pretendard,Apple SD Gothic Neo,Noto Sans KR,Noto Sans CJK KR,Malgun Gothic,sans-serif;" vertex="1" parent="1">
+          <mxGeometry x="270" y="80" width="180" height="200" as="geometry"/>
         </mxCell>
-        <mxCell id="proxy" value="proxy" style="shape=mxgraph.cisco.servers.standard_host;html=1;fontSize=14;verticalLabelPosition=bottom;verticalAlign=top;fillColor=#036897;strokeColor=#ffffff;" vertex="1" parent="edge">
-          <mxGeometry x="78" y="74" width="43" height="62" as="geometry"/>
+        <mxCell id="proxy" value="proxy" style="shape=mxgraph.cisco.servers.standard_host;html=1;verticalLabelPosition=bottom;verticalAlign=top;fillColor=#1E3A5F;strokeColor=#FFFFFF;fontColor=#1E293B;fontSize=14;fontFamily=Pretendard,Apple SD Gothic Neo,Noto Sans KR,Noto Sans CJK KR,Malgun Gothic,sans-serif;" vertex="1" parent="edge">
+          <mxGeometry x="68" y="74" width="43" height="62" as="geometry"/>
         </mxCell>
-        <mxCell id="internal" value="내부 구간 (internal, 외부 연결 없음)" style="swimlane;startSize=30;html=1;fontSize=14;" vertex="1" parent="1">
-          <mxGeometry x="700" y="80" width="380" height="200" as="geometry"/>
+        <mxCell id="internal" value="내부 구간 (internal, 외부 연결 없음)" style="rounded=1;absoluteArcSize=1;arcSize=20;container=1;collapsible=0;verticalAlign=top;align=left;spacingLeft=12;spacingTop=6;strokeColor=#CBD5E1;fontStyle=1;html=1;whiteSpace=wrap;fillColor=#F8FAFC;fontColor=#475569;fontSize=13;fontFamily=Pretendard,Apple SD Gothic Neo,Noto Sans KR,Noto Sans CJK KR,Malgun Gothic,sans-serif;" vertex="1" parent="1">
+          <mxGeometry x="570" y="80" width="330" height="200" as="geometry"/>
         </mxCell>
-        <mxCell id="app" value="app" style="shape=mxgraph.cisco.servers.standard_host;html=1;fontSize=14;verticalLabelPosition=bottom;verticalAlign=top;fillColor=#036897;strokeColor=#ffffff;" vertex="1" parent="internal">
+        <mxCell id="app" value="app" style="shape=mxgraph.cisco.servers.standard_host;html=1;verticalLabelPosition=bottom;verticalAlign=top;fillColor=#1E3A5F;strokeColor=#FFFFFF;fontColor=#1E293B;fontSize=14;fontFamily=Pretendard,Apple SD Gothic Neo,Noto Sans KR,Noto Sans CJK KR,Malgun Gothic,sans-serif;" vertex="1" parent="internal">
           <mxGeometry x="70" y="74" width="43" height="62" as="geometry"/>
         </mxCell>
-        <mxCell id="db" value="db" style="shape=cylinder3;whiteSpace=wrap;html=1;fontSize=14;boundedLbl=1;size=10;" vertex="1" parent="internal">
-          <mxGeometry x="260" y="70" width="60" height="70" as="geometry"/>
+        <mxCell id="db" value="db" style="shape=cylinder3;whiteSpace=wrap;html=1;boundedLbl=1;fillColor=#E8F5F2;strokeColor=#3B9C88;fontColor=#134E42;size=10;fontSize=14;fontFamily=Pretendard,Apple SD Gothic Neo,Noto Sans KR,Noto Sans CJK KR,Malgun Gothic,sans-serif;" vertex="1" parent="internal">
+          <mxGeometry x="230" y="70" width="60" height="70" as="geometry"/>
         </mxCell>
-        <mxCell id="user-proxy" value="TCP 443" style="edgeStyle=orthogonalEdgeStyle;endArrow=classic;html=1;fontSize=14;" edge="1" parent="1" source="user" target="proxy">
+        <mxCell id="user-proxy" value="TCP 443" style="edgeStyle=orthogonalEdgeStyle;rounded=1;arcSize=12;endArrow=block;endFill=1;html=1;fontSize=12;strokeColor=#64748B;strokeWidth=1.3;fontColor=#334155;labelBackgroundColor=#FFFFFF;fontFamily=Pretendard,Apple SD Gothic Neo,Noto Sans KR,Noto Sans CJK KR,Malgun Gothic,sans-serif;" edge="1" parent="1" source="user" target="proxy">
+          <mxGeometry x="-0.25" relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="proxy-app" value="TCP 8080" style="edgeStyle=orthogonalEdgeStyle;rounded=1;arcSize=12;endArrow=block;endFill=1;html=1;fontSize=12;strokeColor=#64748B;strokeWidth=1.3;fontColor=#334155;labelBackgroundColor=#FFFFFF;fontFamily=Pretendard,Apple SD Gothic Neo,Noto Sans KR,Noto Sans CJK KR,Malgun Gothic,sans-serif;" edge="1" parent="1" source="proxy" target="app">
           <mxGeometry relative="1" as="geometry"/>
         </mxCell>
-        <mxCell id="proxy-app" value="TCP 8080" style="edgeStyle=orthogonalEdgeStyle;endArrow=classic;html=1;fontSize=14;" edge="1" parent="1" source="proxy" target="app">
+        <mxCell id="app-db" value="TCP 5432" style="edgeStyle=orthogonalEdgeStyle;rounded=1;arcSize=12;endArrow=block;endFill=1;html=1;fontSize=12;strokeColor=#64748B;strokeWidth=1.3;fontColor=#334155;labelBackgroundColor=#FFFFFF;fontFamily=Pretendard,Apple SD Gothic Neo,Noto Sans KR,Noto Sans CJK KR,Malgun Gothic,sans-serif;" edge="1" parent="1" source="app" target="db">
           <mxGeometry relative="1" as="geometry"/>
         </mxCell>
-        <mxCell id="app-db" value="TCP 5432" style="edgeStyle=orthogonalEdgeStyle;endArrow=classic;html=1;fontSize=14;" edge="1" parent="1" source="app" target="db">
-          <mxGeometry relative="1" as="geometry"/>
+        <mxCell id="legend" value="범례" style="rounded=1;absoluteArcSize=1;arcSize=20;container=1;collapsible=0;verticalAlign=top;align=left;spacingLeft=12;spacingTop=6;strokeColor=#CBD5E1;fontStyle=1;html=1;whiteSpace=wrap;dashed=1;fillColor=none;fontColor=#64748B;fontSize=12;fontFamily=Pretendard,Apple SD Gothic Neo,Noto Sans KR,Noto Sans CJK KR,Malgun Gothic,sans-serif;" vertex="1" parent="1">
+          <mxGeometry x="40" y="320" width="550" height="116" as="geometry"/>
         </mxCell>
-        <mxCell id="legend" value="범례" style="swimlane;startSize=24;html=1;" vertex="1" parent="1">
-          <mxGeometry x="40" y="320" width="480" height="110" as="geometry"/>
-        </mxCell>
-        <mxCell id="legend_cloud" value="외부 주체" style="ellipse;shape=cloud;whiteSpace=wrap;html=1;fontSize=10;" vertex="1" parent="legend">
+        <mxCell id="legend_cloud" value="외부 주체" style="ellipse;shape=cloud;whiteSpace=wrap;html=1;fontSize=12;fillColor=#FFFFFF;strokeColor=#94A3B8;fontColor=#1E293B;fontFamily=Pretendard,Apple SD Gothic Neo,Noto Sans KR,Noto Sans CJK KR,Malgun Gothic,sans-serif;" vertex="1" parent="legend">
           <mxGeometry x="20" y="40" width="90" height="50" as="geometry"/>
         </mxCell>
-        <mxCell id="legend_host" value="서버" style="shape=mxgraph.cisco.servers.standard_host;html=1;verticalLabelPosition=bottom;verticalAlign=top;fillColor=#036897;strokeColor=#ffffff;" vertex="1" parent="legend">
+        <mxCell id="legend_host" value="서버" style="shape=mxgraph.cisco.servers.standard_host;html=1;verticalLabelPosition=bottom;verticalAlign=top;fillColor=#1E3A5F;strokeColor=#FFFFFF;fontColor=#1E293B;fontSize=12;fontFamily=Pretendard,Apple SD Gothic Neo,Noto Sans KR,Noto Sans CJK KR,Malgun Gothic,sans-serif;" vertex="1" parent="legend">
           <mxGeometry x="160" y="34" width="29" height="42" as="geometry"/>
         </mxCell>
-        <mxCell id="legend_store" value="저장소" style="shape=cylinder3;whiteSpace=wrap;html=1;boundedLbl=1;size=8;fontSize=10;" vertex="1" parent="legend">
+        <mxCell id="legend_store" value="저장소" style="shape=cylinder3;whiteSpace=wrap;html=1;boundedLbl=1;fillColor=#E8F5F2;strokeColor=#3B9C88;fontColor=#134E42;size=8;fontSize=12;fontFamily=Pretendard,Apple SD Gothic Neo,Noto Sans KR,Noto Sans CJK KR,Malgun Gothic,sans-serif;" vertex="1" parent="legend">
           <mxGeometry x="240" y="38" width="50" height="54" as="geometry"/>
         </mxCell>
-        <mxCell id="legend_flow" value="화살표: 허용된 연결 (프로토콜 포트)" style="text;html=1;align=left;fontSize=10;" vertex="1" parent="legend">
-          <mxGeometry x="310" y="52" width="160" height="24" as="geometry"/>
+        <mxCell id="legend_flow" value="화살표: 허용된 연결 (프로토콜 포트)" style="text;html=1;align=left;verticalAlign=middle;fontSize=12;fontColor=#334155;fontFamily=Pretendard,Apple SD Gothic Neo,Noto Sans KR,Noto Sans CJK KR,Malgun Gothic,sans-serif;" vertex="1" parent="legend">
+          <mxGeometry x="310" y="52" width="230" height="24" as="geometry"/>
         </mxCell>
       </root>
     </mxGraphModel>

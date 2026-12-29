@@ -16,10 +16,12 @@ from domyeon.figure.bundle import (
     structure_problems,
     write_figure,
 )
+from domyeon.figure.style import MMDC_CONFIG, apply_style, styles_source
 from domyeon.paths import write_atomic
 
 TIMEOUT_SECONDS = 120
 PNG_SCALE = "2"
+BORDER = "24"  # draw.io 가 PNG 가장자리에 두는 여백 (px)
 XVFB = "xvfb-run"
 # 원본 형식별 렌더 도구. 앞에 있는 것을 먼저 사용
 TOOLS: dict[str, tuple[str, ...]] = {".mmd": ("mmdc", "drawio"), ".drawio": ("drawio",)}
@@ -43,13 +45,13 @@ def run_tool(argv: list[str]) -> subprocess.CompletedProcess:
         raise DomyeonError(f"렌더 시간 초과 ({TIMEOUT_SECONDS}초): {argv[0]}") from exc
 
 
-def _argv(tool: str, exe: str, source: Path, output: Path) -> list[str]:
-    png = output.suffix == ".png"
+def _argv(tool: str, exe: str, source: Path, output: Path, config: Path | None) -> list[str]:
+    scale = ["-s", PNG_SCALE] if output.suffix == ".png" else []
     if tool == "mmdc":
-        scale = ["-s", PNG_SCALE] if png else []
-        return [exe, "-i", str(source), "-o", str(output), "-b", "white", *scale]
-    scale = ["-s", PNG_SCALE] if png else []
-    return [exe, "-x", "-f", output.suffix[1:], *scale, "-o", str(output), str(source)]
+        look = ["-c", str(config)] if config else []
+        return [exe, "-i", str(source), "-o", str(output), "-b", "white", *look, *scale]
+    extra = [*scale, "-b", BORDER] if output.suffix == ".png" else []
+    return [exe, "-x", "-f", output.suffix[1:], *extra, "-o", str(output), str(source)]
 
 
 def no_display() -> bool:
@@ -110,12 +112,43 @@ def _remove_outputs(folder: Path, render: dict) -> None:
             (folder / render[key]).unlink(missing_ok=True)
 
 
-def _export(tool: str, exe: str, source: Path, run: Run, which: Which) -> dict[str, bytes]:
+def mermaid_to_xml(
+    source: Path, exe: str, run: Run, which: Which
+) -> tuple[str | None, subprocess.CompletedProcess]:
+    """mermaid 원본을 draw.io 의 셀로 바꾼 XML. 만들지 못하면 None."""
+    with tempfile.TemporaryDirectory() as tmp:
+        output = Path(tmp) / "converted.xml"
+        argv = [exe, "-x", "-f", "xml", "-u", "-o", str(output), str(source)]
+        done = run(headless("drawio", argv, which))
+        if done.returncode != 0 or not output.is_file():
+            return None, done
+        return output.read_text(encoding="utf-8", errors="replace"), done
+
+
+def _styled(tool: str, exe: str, source: Path, run: Run, which: Which) -> str | None:
+    """기본 스타일을 입힌 중간 파일의 내용. 원본을 그대로 렌더해야 하면 None."""
+    if tool == "mmdc":
+        return MMDC_CONFIG
+    text, _ = mermaid_to_xml(source, exe, run, which)
+    return apply_style(text) if text else None
+
+
+def _export(
+    tool: str, exe: str, source: Path, styled: str | None, run: Run, which: Which
+) -> dict[str, bytes]:
     outputs = {}
     with tempfile.TemporaryDirectory() as tmp:
+        config = None
+        given = source
+        if styled is not None and tool == "mmdc":
+            config = Path(tmp) / "mermaid.json"
+            config.write_text(styled, encoding="utf-8")
+        elif styled is not None:
+            given = Path(tmp) / f"{source.stem}.drawio"
+            given.write_text(styled, encoding="utf-8")
         for ext in ("svg", "png"):
             output = Path(tmp) / f"{source.stem}.{ext}"
-            done = run(headless(tool, _argv(tool, exe, source, output), which))
+            done = run(headless(tool, _argv(tool, exe, given, output, config), which))
             if done.returncode != 0 or not output.is_file() or output.stat().st_size == 0:
                 raise DomyeonError(f"{tool} 렌더 실패 ({ext}){failure_reason(done)}")
             outputs[ext] = output.read_bytes()
@@ -145,16 +178,21 @@ def render_source(source: Path, which: Which | None = None, run: Run = run_tool)
         return RenderResult(False, f"렌더 안 함: {missing} 없음")
 
     tool, exe = found
-    outputs = _export(tool, exe, source, run, which)
+    wanted = source.suffix == ".mmd" and styles_source(source.read_text(encoding="utf-8"))
+    styled = _styled(tool, exe, source, run, which) if wanted else None
+    outputs = _export(tool, exe, source, styled, run, which)
     names = {ext: f"{source.stem}.{ext}" for ext in outputs}
     for key in ("svg", "png"):
         if render[key] and render[key] != names[key]:
             (folder / render[key]).unlink(missing_ok=True)
     for ext, data in outputs.items():
         write_atomic(folder / names[ext], data)
-    note = ""
+    notes = []
     if source.suffix == ".mmd" and tool != "mmdc":
-        note = f"{tool} 로 렌더: mermaid 문법 오류를 잡지 못함"
+        notes.append(f"{tool} 로 렌더: mermaid 문법 오류를 잡지 못함")
+    if wanted and styled is None:
+        notes.append("기본 스타일을 입히지 못해 렌더 도구의 모양 그대로 둠")
+    note = " / ".join(notes)
     render.update(rendered=True, tool=tool, note=note, source_sha256=digest, **names)
     if not unchanged:
         figure["visual_check"] = False

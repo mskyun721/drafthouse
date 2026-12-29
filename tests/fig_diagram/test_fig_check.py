@@ -131,9 +131,8 @@ def test_drawio_fallback_note_is_reported(tmp_path):
     source = tmp_path / "a.mmd"
     source.write_text("flowchart TD\n  a --> b\n")
     render_source(source, ONLY_DRAWIO, FakeRun())
-    assert "drawio 로 렌더: mermaid 문법 오류를 잡지 못함" in messages(
-        check_bundle(tmp_path), "warn"
-    )
+    warnings = messages(check_bundle(tmp_path), "warn")
+    assert any("mermaid 문법 오류를 잡지 못함" in warning for warning in warnings)
 
 
 def test_wrong_source_and_broken_json(bundle):

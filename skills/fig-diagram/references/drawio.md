@@ -16,19 +16,19 @@
       <root>
         <mxCell id="0"/>
         <mxCell id="1" parent="0"/>
-        <mxCell id="title" value="주문 시스템 구성" style="text;html=1;fontSize=16;" vertex="1" parent="1">
+        <mxCell id="title" value="주문 시스템 구성" style="text;html=1;align=left;fontSize=20;fontStyle=1;fontColor=#0F172A;" vertex="1" parent="1">
           <mxGeometry x="40" y="20" width="300" height="30" as="geometry"/>
         </mxCell>
-        <mxCell id="system" value="주문 시스템" style="swimlane;startSize=30;" vertex="1" parent="1">
+        <mxCell id="system" value="주문 시스템" style="rounded=1;absoluteArcSize=1;arcSize=20;container=1;collapsible=0;html=1;verticalAlign=top;align=left;spacingLeft=12;spacingTop=6;fillColor=#F8FAFC;strokeColor=#CBD5E1;fontColor=#475569;fontStyle=1;fontSize=13;" vertex="1" parent="1">
           <mxGeometry x="200" y="80" width="420" height="160" as="geometry"/>
         </mxCell>
-        <mxCell id="api" value="API" style="rounded=0;whiteSpace=wrap;html=1;" vertex="1" parent="system">
+        <mxCell id="api" value="API" style="rounded=1;absoluteArcSize=1;arcSize=16;whiteSpace=wrap;html=1;fontSize=14;fillColor=#FFFFFF;strokeColor=#94A3B8;fontColor=#1E293B;" vertex="1" parent="system">
           <mxGeometry x="30" y="60" width="140" height="60" as="geometry"/>
         </mxCell>
-        <mxCell id="db" value="DB" style="shape=cylinder3;whiteSpace=wrap;html=1;" vertex="1" parent="system">
+        <mxCell id="db" value="DB" style="shape=cylinder3;boundedLbl=1;size=9;whiteSpace=wrap;html=1;fontSize=14;fillColor=#E8F5F2;strokeColor=#3B9C88;fontColor=#134E42;" vertex="1" parent="system">
           <mxGeometry x="250" y="50" width="120" height="80" as="geometry"/>
         </mxCell>
-        <mxCell id="api-db" value="조회 SQL" style="edgeStyle=orthogonalEdgeStyle;endArrow=classic;html=1;" edge="1" parent="1" source="api" target="db">
+        <mxCell id="api-db" value="조회 SQL" style="edgeStyle=orthogonalEdgeStyle;rounded=1;arcSize=12;endArrow=block;endFill=1;html=1;fontSize=12;strokeColor=#64748B;strokeWidth=1.3;fontColor=#334155;labelBackgroundColor=#FFFFFF;" edge="1" parent="1" source="api" target="db">
           <mxGeometry relative="1" as="geometry"/>
         </mxCell>
       </root>
@@ -54,7 +54,16 @@
 
 - 선: `edge="1"` 에 `source` 와 `target` 을 모두 지정. 한쪽이 비면 `check` 가 오류로 보고
 - 선의 글자는 `value` 에 "동사 + 수단" 으로 적음
-- 화살표는 끝에만 (`endArrow=classic`). `startArrow` 를 함께 쓰거나 `endArrow=none` 으로 두지 않음. 점선은 `dashed=1`
+- 화살표는 끝에만 (`endArrow=block`). `startArrow` 를 함께 쓰거나 `endArrow=none` 으로 두지 않음. 점선은 `dashed=1`
+
+## 색과 글꼴
+
+- `render` 는 draw.io 원본의 모양을 바꾸지 않으므로 직접 적음. 도형, 묶음, 선은 위 뼈대의 `style` 을 그대로 사용
+- 시작·끝: `rounded=1;arcSize=50;fillColor=#1E3A5F;strokeColor=#1E3A5F;fontColor=#FFFFFF;fontStyle=1;`
+- 판단: `rhombus;fillColor=#FFF7E6;strokeColor=#E0A030;fontColor=#5C3B00;`
+- 범례 묶음: 묶음의 `style` 에서 `fillColor=none;dashed=1;fontColor=#64748B;fontSize=12;` 로 바꿈. 본문 아래에 작게 둠
+- 모든 셀에 `fontFamily=Pretendard,Apple SD Gothic Neo,Noto Sans KR,Noto Sans CJK KR,Malgun Gothic,sans-serif;` 추가
+- 새 색을 더하지 않음. 도형 모양이나 글자 없이 색만으로 뜻을 구분하지 않음
 
 ## 선과 배치
 
