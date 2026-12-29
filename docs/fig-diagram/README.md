@@ -31,7 +31,8 @@
 - `render` 는 원본 형식이 틀렸거나 렌더 도구가 실패하면 아무것도 쓰지 않고 종료 코드 1
 - `render` 는 mermaid `flowchart`·`erDiagram` 원본에 기본 스타일(글꼴, 도형별 색, 간격, 선 경로)을 입힘. 원본 파일은 바꾸지 않음
   - 원본에 `classDef`·`class`·`style`·`linkStyle` 이나 테마 설정이 있으면 입히지 않고 적힌 모양대로 렌더
-  - `drawio` 로 렌더할 때는 도형 크기와 선 경로까지 다시 정하고, `mmdc` 로 렌더할 때는 색과 글꼴만 바꿈. `mmdc` 쪽은 실제 렌더로 확인하지 못함
+  - `drawio` 로 렌더할 때는 도형 크기와 선 경로까지 다시 정하고, `mmdc` 로 렌더할 때는 색과 글꼴만 바꿈. `mmdc` 에서는 시작·끝, 판단, 저장소의 색이 구분되지 않고 모양으로만 구분됨
+  - 확인 환경: macOS 와 Ubuntu 24.04(arm64) 의 draw.io 데스크톱, macOS 의 mermaid-cli 12.2.0
   - 입히지 못한 원본은 렌더 도구의 모양 그대로 두고 `figure.json` 과 `check` 에 표시. draw.io 원본은 바꾸지 않음
 - `render` 는 `figure.json` 의 렌더 항목만 바꾸고 나머지 값은 유지. 원본이 바뀌면 육안 확인 기록을 지움
 - `check` 의 경고(`[warn]`)는 종료 코드에 영향 없음

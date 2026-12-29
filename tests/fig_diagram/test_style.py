@@ -246,6 +246,39 @@ def test_route_is_straight_when_nothing_is_in_the_way():
     assert route.label_at == 0.5
 
 
+GATE = Scene(
+    {
+        "dev": (554, 43, 178, 44),
+        "work": (686, 133, 170, 44),
+        "verify": (423, 133, 186, 44),
+        "gate": (556, 223, 174, 44),
+        "push": (455, 313, 176, 44),
+        "ci": (684, 313, 120, 44),
+    }
+)
+GATE_LINKS = {
+    "dev-work": Link("dev", "work", (63, 18)),
+    "dev-verify": Link("dev", "verify", (109, 18)),
+    "verify-gate": Link("verify", "gate", (32, 18)),
+    "work-gate": Link("work", "gate", (117, 18)),
+    "gate-push": Link("gate", "push", (95, 18)),
+    "gate-ci": Link("gate", "ci", (21, 18)),
+}
+
+
+def test_route_avoids_tiny_steps():
+    for route in route_links(GATE, GATE_LINKS).values():
+        steps = [abs(p[0] - q[0]) + abs(p[1] - q[1]) for p, q in pairwise(route.points)]
+        assert min(steps) >= 12
+
+
+def test_corners_of_unrelated_lines_stay_apart():
+    routes = route_links(GATE, GATE_LINKS)
+    for p in routes["dev-verify"].points[1:-1]:
+        for q in routes["work-gate"].points[1:-1]:
+            assert abs(p[0] - q[0]) >= 16 or abs(p[1] - q[1]) >= 16
+
+
 def test_two_branches_leave_by_different_sides():
     scene = Scene(
         {"ask": (100, 0, 120, 76), "a": (0, 160, 100, 40), "b": (220, 160, 100, 40)},
