@@ -1,3 +1,5 @@
+import urllib.error
+import ssl
 import json
 import re
 import sys
@@ -464,3 +466,20 @@ def test_notion_retries_rate_limit(tmp_path, capsys):
 
     fake.fail = limited
     assert client.children(fake.parent) == [] and len(waits) == 1
+
+
+@pytest.mark.parametrize(
+    ("cause", "message"),
+    [
+        (ssl.SSLCertVerificationError("self-signed certificate"), "서버 인증서를 확인하지 못함"),
+        (OSError("unreachable"), "서버에 연결하지 못했거나 시간 초과"),
+    ],
+)
+def test_connection_failure_names_the_cause(monkeypatch, cause, message):
+    class Opener:
+        def open(self, *args, **kwargs):
+            raise urllib.error.URLError(cause)
+
+    monkeypatch.setattr(pub, "_OPENER", Opener())
+    with pytest.raises(pub.PublishError, match=message):
+        pub.http_transport("GET", "https://example.com/", {}, None)

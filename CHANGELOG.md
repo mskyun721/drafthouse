@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.10.0
+
+- `render` 가 mermaid `flowchart`·`erDiagram` 원본에 기본 스타일을 입힘: 한글 글꼴, 도형별 색, 글자에 맞춘 크기, 상자와 글자를 피해 가는 직각선, 그림 아래의 범례. 원본 파일은 바꾸지 않음
+- 원본에 색이나 테마(`classDef`, `class`, `style`, `linkStyle`, `config:`)를 직접 적으면 기본 스타일을 입히지 않음
+- `convert` 의 결과에도 같은 스타일 적용
+- PNG 가장자리에 여백 추가 (`drawio` 렌더)
+- 예시 그림을 새 스타일로 다시 렌더
+- `publish`: 서버 인증서를 확인하지 못한 실패를 연결 실패와 구분해 표시
+
 ## 0.9.0
 
 - `domyeon` 저장소를 통합. `fig-diagram` 스킬이 `drafthouse` 플러그인에 포함됨. `domyeon` 플러그인을 쓰던 환경은 제거 후 `drafthouse` 설치

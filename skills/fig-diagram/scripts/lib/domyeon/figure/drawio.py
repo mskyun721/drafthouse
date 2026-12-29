@@ -65,7 +65,7 @@ def _text(value: str | None) -> str:
     return " ".join(html.unescape(_TAG.sub(" ", value or "")).split())
 
 
-def _style(value: str | None) -> tuple[set[str], dict[str, str]]:
+def style_parts(value: str | None) -> tuple[set[str], dict[str, str]]:
     flags, values = set(), {}
     for part in (value or "").split(";"):
         key, sep, item = part.strip().partition("=")
@@ -106,7 +106,7 @@ def cells_of(model: ElementTree.Element) -> list[dict]:
         if cell is None or cell.tag != "mxCell":
             continue
         label = item.get("label") if item.tag in _WRAPPERS else cell.get("value")
-        flags, values = _style(cell.get("style"))
+        flags, values = style_parts(cell.get("style"))
         cells.append(
             {
                 "id": item.get("id") or "",

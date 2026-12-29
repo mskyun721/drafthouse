@@ -1,6 +1,5 @@
 import re
 import shutil
-import tempfile
 from dataclasses import dataclass
 from pathlib import Path
 from xml.etree import ElementTree  # noqa: S405 - 파싱은 drawio.parse_xml 이 DTD 를 거부한 뒤 수행
@@ -10,8 +9,9 @@ from domyeon.figure.bundle import read_raw, structure_problems, write_figure
 from domyeon.figure.drawio import parse_drawio, parse_xml
 from domyeon.figure.mermaid import FLOWCHART_HEADERS, front_title, parse_flowchart
 from domyeon.figure.model import LEGEND_ID, TITLE_ID, Diagram
-from domyeon.figure.render import Run, Which, failure_reason, headless, run_tool
+from domyeon.figure.render import Run, Which, failure_reason, mermaid_to_xml, run_tool
 from domyeon.figure.source import mermaid_body, mermaid_header
+from domyeon.figure.style import apply_style, styles_source
 from domyeon.paths import write_atomic
 
 TOOL = "drawio"
@@ -120,13 +120,12 @@ def _read_flowchart(source: Path) -> Diagram:
 
 
 def _export_xml(source: Path, exe: str, run: Run, which: Which) -> str:
-    with tempfile.TemporaryDirectory() as tmp:
-        output = Path(tmp) / f"{source.stem}.drawio"
-        argv = [exe, "-x", "-f", "xml", "-u", "-o", str(output), str(source)]
-        done = run(headless(TOOL, argv, which))
-        if done.returncode != 0 or not output.is_file() or output.stat().st_size == 0:
-            raise DomyeonError(f"{TOOL} 변환 실패{failure_reason(done)}")
-        return output.read_text(encoding="utf-8")
+    text, done = mermaid_to_xml(source, exe, run, which)
+    if not text:
+        raise DomyeonError(f"{TOOL} 변환 실패{failure_reason(done)}")
+    if styles_source(source.read_text(encoding="utf-8")):
+        return apply_style(text) or text
+    return text
 
 
 def _switch_bundle(folder: Path, source: Path, target: Path) -> bool:
