@@ -1,7 +1,7 @@
 {
   "name": "drafthouse",
   "description": "문서와 그림 스킬: 보고서·게시물·SOP·설명서·기획서 작성, Confluence·Notion 게시, 다이어그램(플로우차트, 스윔레인, ERD, 소프트웨어·시스템·네트워크 아키텍처)",
-  "version": "0.10.0",
+  "version": "0.10.1",
   "author": { "name": "mskyun721" },
   "license": "MIT",
   "repository": "https://github.com/mskyun721/drafthouse"

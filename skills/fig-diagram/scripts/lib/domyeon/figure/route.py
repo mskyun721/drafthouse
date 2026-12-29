@@ -15,6 +15,7 @@ CLEAR = 9.0  # 선과 도형 사이의 최소 간격
 NEAR = 16.0  # 이보다 가까이 나란히 가는 선은 피함
 CHANNEL = 20.0  # 도형 옆으로 돌아가는 선의 간격
 ARROW = 14.0  # 화살촉 앞에 비워 둘 길이
+JOG = 12.0  # 이보다 짧은 토막은 선이 어긋난 것처럼 보임
 KEEP = 160  # 다른 선과 견주어 볼 후보 수
 ROUNDS = 3
 SAME = 0.5
@@ -167,6 +168,7 @@ class _Router:
                 if not touching and _hits(a, b, box, -1 if name in ends else CLEAR):
                     cost += 600
         for a, b in segments:
+            cost += 60 * (_length(a, b) < JOG)
             cost += sum(120 for head in self.scene.heads if _hits(a, b, head))
             for group in self.scene.groups.values():
                 top, bottom, left, right = _borders(group)
@@ -189,6 +191,13 @@ class _Router:
         cost = 0.0
         for other, route in others:
             shared = other.source == link.source or other.target == link.target
+            if not shared:
+                # 모서리가 맞닿으면 두 선이 이어지거나 교차한 것처럼 보임
+                cost += 150 * sum(
+                    abs(p[0] - q[0]) < NEAR and abs(p[1] - q[1]) < NEAR
+                    for p in points[1:-1]
+                    for q in route.points[1:-1]
+                )
             for a, b in pairwise(points):
                 if route.label_box and _hits(a, b, route.label_box, 3):
                     cost += 200
